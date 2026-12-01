@@ -1,0 +1,460 @@
+<title>提示詞島</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE occasion: a cozy island adventure for a one-day class
+   IDEA the handout as an island; each spot is one session, its villager hands you the prompts
+   PICTURE an illustrated island map with nine spots, a path in class order, and a walking player
+   COLOUR sea blue ground, grass green, sand, warm roofs; one fixed daytime world
+   TYPE Huninn (rounded Taiwanese display) + Noto Sans TC
+   LAYOUT laptop: title bar, map full width, spot list below; phone: map, then list; dialog as side panel or bottom sheet */
+:root{color-scheme:light;--sea:#2c8fd0;--sea2:#1c6aa8;--foam:#e9f6ff;--sand:#f2dc9e;--grass:#78bf55;--grass2:#5ea43f;--path:#e9c98b;--ink:#1f2a24;--soft:#4d5a52;--paper:#fffaf0;--card:#fff;--accent:#f07b3f;--gold:#f6c343}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--sea2);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--paper);padding-block:14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;border-bottom:4px solid var(--sand)}
+h1{font-family:Huninn,"Noto Sans TC",sans-serif;font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0;font-weight:400;letter-spacing:-.01em}
+.sub{margin:0;color:var(--soft);font-size:15px;flex:1 1 260px}
+.bag{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--sand);border-radius:999px;padding:6px 8px 6px 14px}
+.bag b{font-family:Huninn,sans-serif;font-weight:400;font-size:18px;white-space:nowrap}
+.cards{display:flex;gap:4px}
+.cards i{width:14px;height:20px;border-radius:3px;background:#e7e1d1;display:block}
+.cards i.on{background:var(--gold);box-shadow:inset 0 -3px 0 #d79b1c}
+button{font:inherit;cursor:pointer}
+.ghost{border:2px solid var(--sand);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;color:var(--soft)}
+.ghost:hover{border-color:var(--accent);color:var(--ink)}
+button:focus-visible,.spot:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.mapwrap{padding-block:18px 8px}
+.map{position:relative;max-width:1240px;margin:0 auto;aspect-ratio:1200/760;border-radius:22px;overflow:hidden;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.spot{cursor:pointer}
+.spot .halo{fill:#fff;opacity:0;transition:opacity .2s}
+.spot:hover .halo,.spot:focus .halo{opacity:.35}
+.tag{font-family:Huninn,sans-serif;font-size:22px;paint-order:stroke;stroke:#fff;stroke-width:6px;fill:var(--ink)}
+.tag.t{font-size:17px;fill:var(--accent)}
+#player{transition:transform 1s ease-in-out}
+.hint{max-width:1240px;margin:8px auto 0;color:var(--foam);font-size:14px}
+.list{padding-block:20px 40px}
+.list h2{font-family:Huninn,sans-serif;font-weight:400;color:#fff;font-size:26px;margin:0 auto 12px;max-width:1240px}
+.grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--paper);border-radius:16px;padding:12px 14px;border:0;text-align:left;color:var(--ink)}
+.item:hover{background:#fff}
+.item .tm{font-family:Huninn,sans-serif;font-size:18px;color:var(--accent);white-space:nowrap}
+.item .nm{font-weight:700;line-height:1.3}
+.item .np{font-size:14px;color:var(--soft)}
+.item .st{font-size:13px;white-space:nowrap;border-radius:999px;padding:2px 10px;background:#eee7d6;color:var(--soft)}
+.item .st.on{background:var(--gold);color:var(--ink)}
+.done{max-width:1240px;margin:0 auto 14px;background:var(--gold);color:var(--ink);border-radius:16px;padding:12px 16px;font-family:Huninn,sans-serif;font-size:20px}
+.scrim{position:fixed;inset:0;background:rgba(10,30,45,.45);z-index:10}
+.panel{position:fixed;z-index:11;background:var(--paper);display:flex;flex-direction:column;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100vw - 24px));border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden}
+@media(max-width:640px){.panel{top:auto;left:0;right:0;bottom:0;width:100%;max-height:86vh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}
+.ph{display:flex;gap:14px;align-items:center;padding:16px 18px;background:var(--sand)}
+.ph svg{flex:0 0 72px;width:72px;height:72px}
+.ph .who{font-family:Huninn,sans-serif;font-size:22px;line-height:1.2}
+.ph .where{font-size:14px;color:var(--soft)}
+.ph .x{margin-left:auto;align-self:flex-start;border:0;background:#fff;border-radius:999px;width:40px;height:40px;font-size:20px;line-height:1}
+.say{margin:0;padding:14px 18px 0;font-family:Huninn,sans-serif;font-size:19px;line-height:1.5}
+.body{overflow-y:auto;padding:6px 18px 18px;flex:1}
+.body h3{font-size:17px;margin:18px 0 6px}
+.body p,.body li{font-size:15.5px}
+.body ol,.body ul{padding-left:22px;margin:6px 0}
+.pr{position:relative;background:#22302a;color:#eaf4ee;border-radius:12px;margin:8px 0 12px}
+.pr pre{margin:0;padding:14px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 "Noto Sans TC",monospace}
+.pr button{position:absolute;top:8px;right:8px;border:0;border-radius:999px;background:var(--gold);color:var(--ink);font-size:13px;padding:4px 12px}
+.pr pre{padding-top:38px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-size:15.5px}
+.chk input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:0 0 auto}
+.steps{display:grid;gap:6px;margin:8px 0}
+.steps div{display:grid;grid-template-columns:2.2em 1fr;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;font-size:15px}
+.steps b{color:var(--accent);font-family:Huninn,sans-serif;font-weight:400;font-size:18px}
+.pf{padding:12px 18px;border-top:2px solid var(--sand);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.get{border:0;border-radius:999px;background:var(--accent);color:#fff;padding:10px 20px;font-size:16px;font-weight:700}
+.get[disabled]{background:#e7e1d1;color:var(--soft);cursor:default}
+.pf small{color:var(--soft);font-size:13px}
+@media(prefers-reduced-motion:reduce){#player{transition:none}}
+</style>
+
+<header class="band">
+  <h1>提示詞島</h1>
+  <p class="sub">AI 室內設計實作一日班的學員講義。照上課順序走遍全島，向島民收下 9 張提示詞卡。</p>
+  <div class="bag" aria-live="polite"><b id="count">提示詞卡 0 / 9</b><div class="cards" id="cards"></div></div>
+  <button class="ghost" id="reset" type="button">重新開始</button>
+</header>
+
+<div class="band mapwrap">
+  <div class="map" id="map"></div>
+  <p class="hint">點地圖上的地點，主角會走過去和島民說話。也可以用下方行程表直接前往。</p>
+</div>
+
+<section class="band list">
+  <div class="done" id="done" hidden>全島走完了！9 張提示詞卡都收齊，可以開始做你的 3D 模型和提案簡報。</div>
+  <h2>今日行程</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pwho" hidden>
+  <div class="ph"><svg id="pface" viewBox="0 0 80 80" aria-hidden="true"></svg><div><div class="who" id="pwho"></div><div class="where" id="pwhere"></div></div><button class="x" id="pclose" type="button" aria-label="關閉">×</button></div>
+  <p class="say" id="psay"></p>
+  <div class="body" id="pbody"></div>
+  <div class="pf"><button class="get" id="pget" type="button">收下提示詞卡</button><small id="pnote"></small></div>
+</div>
+
+<script>
+{
+const STYLE = `風格：現代簡約；地板：淺橡木；牆面：暖白。
+家具以白、淺灰、淺木色為主，黑色點綴；浴室為淺灰石材。
+家具使用真實造型與尺寸。柔和自然光，寫實渲染。`;
+
+// 每個地點 = 講義的一節
+const SPOTS = [
+ {id:'dock',time:'開始',name:'碼頭布告欄',topic:'使用方式',x:190,y:600,roof:'#d9573b',
+  npc:{name:'海獺 阿浪',color:'#9a6b46',ear:'round',say:'歡迎上島！先看看布告欄，知道提示詞怎麼用，等一下每個島民都會給你一張卡。'},
+  body:[
+   {p:'這份講義依上課順序排列，每段提示詞都能直接複製到 GPT-6.2 Astra。'},
+   {ol:['複製深色框裡的提示詞。','把 [方括號] 內的文字換成你的內容，或貼上前一步的產出。','需要附圖時，先上傳圖檔再送出提示詞。','AI 的產出一定要對照原圖檢查，錯的地方用燈塔的修正技巧請 AI 改。']},
+   {p:'今天的素材：圖一（尺寸表）、圖二（空間規劃表）、C-201 範例模型。'},
+   {p:'提示詞四要素：角色（你是誰）、任務（做什麼）、條件（尺寸、風格、限制）、輸出格式（表格、圖片、檔案）。'}]},
+ {id:'shed',time:'全天',name:'材料小屋',topic:'風格設定',x:330,y:450,roof:'#5b8c5a',
+  npc:{name:'綿羊 小毛',color:'#f4efe4',ear:'flop',say:'整套圖要像同一個案子，就要用同一組材料。這段風格設定，每次生圖都貼上喔。'},
+  body:[{p:'下面提示詞中的 [貼上風格設定] 就是指這段。'},{prompt:STYLE}]},
+ {id:'studio',time:'09:30',name:'設計工作室',topic:'設計說明',x:530,y:330,roof:'#e3a43a',
+  npc:{name:'花貓 阿點',color:'#f1c27d',ear:'point',say:'先把業主的 10 項需求整理成一頁設計說明，等一下做簡報會用到，記得存起來。'},
+  body:[{p:'附圖：圖二。'},{prompt:`你是室內設計師。請依附圖二的 10 項設計需求，
+為 C-201 住宅寫一頁設計說明：
+1. 設計概念（50 字內）
+2. 風格定位：現代簡約，淺橡木地板、暖白牆面
+3. 各空間重點（每項 1 句）：玄關、客廳、餐廳、廚房、主臥、
+   女兒房、書房兼客房、練琴空間、衛浴、儲藏室
+4. 材質與色彩計畫（列出 5 種主要材料）
+業主額外需求：[例如：希望多一點收納、喜歡溫暖木質感]`}]},
+ {id:'workshop',time:'10:30',name:'河狸木工坊',topic:'3D 互動模型',x:745,y:265,roof:'#9a5b3a',
+  npc:{name:'河狸 阿木',color:'#8b5a3c',ear:'round',say:'今天最重要的一站！三步驟：先轉座標表、再生成 3D 網頁、最後對照原圖修正。'},
+  body:[
+   {h:'步驟 1：平面轉座標表'},{p:'附圖：圖一、圖二。'},
+   {prompt:`請讀取附圖一（尺寸表）與圖二（空間規劃表），整理成座標表。
+單位：公尺。原點：西南角柱外緣，X 向東、Y 向北。
+1. 柱位：每根柱的左下角座標（0.8 × 0.8 m）
+2. 牆：中心線起點、終點、牆厚（RC 0.15、磚牆 0.12）
+3. 門窗：所在牆、開口起訖、窗台高、開口高（依門窗表）
+4. 空間：名稱與矩形範圍
+5. 家具：名稱、範圍、高度、正面朝向
+以表格列出，圖上沒標尺寸的部分請標註「估算」。我確認後再進行下一步。`},
+   {p:'核對重點：外框 11.8 × 10.9 m、9 根柱、大門 D1 在南側、DW1 寬 3.2 m。'},
+   {h:'步驟 2：生成 3D 網頁'},
+   {prompt:`根據以上座標表，寫一個單一 HTML 檔案，用 Three.js 呈現 3D 室內模型：
+- 室內淨高 3.3 m，門窗依門窗表挖出開口，窗戶加半透明玻璃
+- 不要天花板，牆體可切換「剖切 1.2 m」與「全高」
+- 渲染風格：現代簡約；地板：淺橡木（有木地板紋理）；牆面：暖白
+- 浴室地坪用淺灰石材，家具以白、淺灰、淺木色為主，黑色點綴
+- 家具做出真實造型，不要用方塊：沙發有座墊、靠墊、扶手、椅腳；
+  床有床頭板、枕頭、被子；餐椅有椅背；廚具有水槽、爐台、吊櫃
+- 柔和日光與陰影，每個空間標示名稱與面積
+- 使用 OrbitControls，滑鼠拖曳旋轉、滾輪縮放
+- 加上「透視」「俯視」「重設視角」「家具開關」按鈕
+- Three.js 從 CDN 載入，打開檔案就能直接使用`},
+   {p:'打不開或是空白時，貼上：'},
+   {prompt:`這個檔案用瀏覽器打開是空白的。請確認它是單一 HTML 檔、
+Three.js 從 CDN 載入，並重新給我完整檔案。`},
+   {h:'步驟 3：對照原圖修正'},{p:'只描述要改的地方，並加上「其他不變」：'},
+   {prompt:`[空間或物件] 的 [位置／尺寸／材質] 改成 [新的設定]，其他不變。`},
+   {ul:['「公共衛浴的門往東移 30 cm，其他不變。」','「女兒房的單人床改靠北牆，書桌移到 W4 窗邊，其他不變。」','「把客廳地板改成深胡桃木，其他空間保持淺橡木。」']}]},
+ {id:'tower',time:'11:30',name:'老鷹瞭望台',topic:'3D 鳥瞰圖',x:965,y:165,roof:'#3f7cb3',
+  npc:{name:'老鷹 遠遠',color:'#7a5a3a',ear:'none',say:'從高處看整層最清楚。拿模型的俯視截圖給 AI 當參考，牆和門窗就不會跑掉。'},
+  body:[{p:'附圖：3D 模型俯視或斜俯視截圖、圖二。截圖前關掉「空間名稱」。'},
+   {prompt:`參考附圖（3D 模型截圖 + 平面圖），生成整層 3D 等角鳥瞰圖（去除天花板）。
+保持所有隔間、柱位、門窗、家具位置與截圖一致，不新增或刪除牆體。
+畫面比例 16:9，高解析度。
+[貼上風格設定]`},
+   {p:'局部錯誤時，只重新生成錯的地方：'},
+   {prompt:`這張圖的 [位置，例如：右下角客廳] 多了一道牆。
+請只修正這個地方，其他部分完全保持不變。`}]},
+ {id:'photo',time:'13:00',name:'企鵝相片館',topic:'空間透視圖',x:960,y:430,roof:'#2f4f6f',
+  npc:{name:'企鵝 快門',color:'#2b2f36',ear:'none',belly:true,say:'在模型裡關掉剖切和名稱，站到房間角落、視線 1.6 m 拍一張，再請 AI 轉成寫實照片。至少拍兩張！'},
+  body:[
+   {h:'通用版'},
+   {prompt:`以附圖（3D 模型截圖）為構圖，生成 [空間名稱] 人視角寫實透視圖。
+保持牆、柱、門窗、家具位置與截圖一致，室內淨高 3.3 m。
+重點物件：[列出 2–3 項]
+光線：[上午自然光／傍晚暖光]
+[貼上風格設定]`},
+   {h:'客廳'},
+   {prompt:`以附圖為構圖，生成客廳人視角寫實透視圖，視點在玄關朝客廳看。
+東側為 DW1 落地門窗（寬 3.2 m、高 2.3 m），外面是陽台。
+淺灰布面 L 型沙發、淺木茶几、懸浮白色電視櫃、淺木展示櫃。
+上午自然光。
+[貼上風格設定]`},
+   {h:'餐廳'},
+   {prompt:`以附圖為構圖，生成餐廳人視角寫實透視圖。
+淺木 6 人長餐桌配黑色細腳、木座餐椅，北牆為餐廳主牆，東側有白色高櫃。
+西側 W2 窗引入自然光，餐桌上方一盞簡約吊燈。
+[貼上風格設定]`},
+   {h:'主臥房'},
+   {prompt:`以附圖為構圖，生成主臥房人視角寫實透視圖。
+雙人床床頭靠東牆，淺灰繃布床頭板、兩側淺木床頭櫃配檯燈。
+西側 DW2 落地門窗通往陽台，窗邊一張單人沙發。傍晚暖光。
+[貼上風格設定]`}]},
+ {id:'stage',time:'14:10',name:'孔雀廣場舞台',topic:'提案簡報',x:650,y:545,roof:'#b0477a',
+  npc:{name:'孔雀 阿屏',color:'#2f7f86',ear:'crest',say:'最後要上台提案！先要大綱，確認故事線，再要逐頁文案和 3 分鐘講稿。'},
+  body:[
+   {h:'簡報大綱'},
+   {prompt:`你是室內設計師。請依以下設計說明，規劃 9 頁提案簡報大綱：
+封面、業主需求、設計概念與風格、平面配置（附 3D 模型 QR Code）、
+3D 鳥瞰圖、空間透視圖（2–3 頁）、材質與色彩計畫、結語。
+每頁列出標題、重點文字（30 字內）與建議放置的圖面。
+[貼上設計說明]`},
+   {h:'逐頁文案與匯出'},
+   {prompt:`大綱確認。請依大綱製作簡報，匯出 .pptx：
+- 16:9，淺暖白底、深灰文字、淺橡木色點綴，配合現代簡約風格
+- 每頁一個重點，文字不超過 3 行
+- 圖面頁放大圖，文字只留一行說明
+- 附圖依序為：[列出你上傳的圖檔名稱與要放的頁數]`},
+   {h:'發表講稿（3 分鐘）'},
+   {prompt:`請依這份簡報寫 3 分鐘的發表講稿：
+前 1 分鐘一邊旋轉 3D 模型一邊介紹動線（玄關 → 客廳 → 餐廳 → 臥房），
+後 2 分鐘介紹設計概念與材質。口語、短句。`}]},
+ {id:'light',time:'發表前',name:'烏龜燈塔',topic:'查核清單',x:1085,y:610,roof:'#e05a4f',
+  npc:{name:'烏龜 慢慢',color:'#6f9a52',ear:'none',shell:true,say:'慢慢來，比較快。上台前逐項打勾，沒過的用下面的技巧請 AI 修正。'},
+  body:[
+   {check:['外框 11.8 × 10.9 m、9 根柱位置正確','門窗寬度、窗台高與門窗表相符','大門 D1 在南側，進門是玄關與鞋櫃','每個空間都有門可以進出','10 項設計需求都有落實','生成圖沒有多出或少掉的牆、柱、窗','整套圖都是現代簡約、淺橡木地板、暖白牆面','提示詞紀錄已存好，並記下哪些地方經過人工修正']},
+   {h:'修正技巧'},
+   {ol:['一次只改一件事：同時改太多，AI 容易把對的地方也改掉。','說清楚位置：用「東西南北」或空間名稱，不要用「左邊、右邊」。','給數字：寫「往東移 30 cm」，不要寫「往右一點」。','加上「其他不變」：避免 AI 重做整張圖或整個檔案。','改不好就回頭：連續兩次修不好，貼上上一個正確版本，從那裡重新開始。']}]},
+ {id:'cabin',time:'延伸',name:'螃蟹海邊小屋',topic:'兩房住宅 3D 模型提案',x:430,y:655,roof:'#3d8f8a',
+  npc:{name:'螃蟹 橫橫',color:'#e2553f',ear:'claw',say:'我這裡有一份沒標尺寸的兩房平面圖。跟著七步驟，從比例尺一路做到 SketchUp 檔和提案簡報！'},
+  body:[
+   {steps:[['1','以室內門寬 90 cm 換算比例尺（1 px ≈ 0.84 cm）'],['2','用神桌驗證：換算 157 × 82 cm，標註 153 × 80 cm'],['3','量測牆、門窗、家具，建立座標表'],['4','生成 3D 網頁模型'],['5','對照圖面修正'],['6','匯出 SketchUp 的 .dae 檔，另存 .skp'],['7','人視角截圖，做 12 頁提案簡報']]},
+   {h:'步驟 1–2：換算與驗證比例尺'},
+   {prompt:`這張平面圖沒有標尺寸。請以室內門寬 90 cm 為基準換算比例尺：
+1. 量測圖上每一扇室內門的寬度（像素），列表並取平均
+2. 算出每像素代表幾公分
+3. 用圖上有標註尺寸的物件驗證：[例如：神桌 W153 × D80]，
+   列出換算結果與標註的差距
+4. 換算整體外框尺寸與室內面積（m² 與坪）`},
+   {p:'驗證物件的差距應在 5% 以內，超過就表示門寬量錯了。'},
+   {h:'步驟 3：建立座標表'},
+   {prompt:`依上面的比例尺，把平面圖整理成座標表（單位公尺，原點在西南角，X 向東、Y 向北）：
+1. 外牆與隔間：每段的矩形範圍
+2. 門窗：位置與寬度；圖上沒有的窗台高、窗高請標註「假設值」
+3. 圖上塗黑的方塊：逐一列出，說明你判斷是柱、管道間還是櫃體
+4. 家具：依圖上每個標註列出名稱、範圍、正面朝向
+5. 每個空間的面積
+室內淨高先假設 2.8 m。`},
+   {h:'步驟 4：生成 3D 網頁模型'},{p:'沿用河狸木工坊的步驟 2 提示詞，再加上：'},
+   {prompt:`- 家具依圖上標註逐一建立，例如：QUEEN SIZE 床與床頭封板、
+  電視壁面造型（美耐板）、收納餐櫃、神桌、半開放書櫃、拉門衣櫃、電器高櫃
+- 面板上標明「以室內門寬 90 cm 換算尺寸」與假設值
+- 加一個「空間座標表」可展開查看`},
+   {h:'步驟 5：對照圖面修正'},
+   {p:'圖上的標註線不一定指得準。這個範例中「冰箱櫃」的標註指向客廳西南角的塗黑方塊，實際上冰箱櫃在客廳櫃組最右邊。修正時說清楚在哪個櫃組的哪一端，並附截圖：'},
+   {prompt:`附圖是客廳收納櫃組的最右邊（下櫃加上櫃那一段）。
+請把這一段改成冰箱櫃：冰箱內嵌，上方保留吊櫃，櫃體高度與旁邊高櫃對齊。
+廚房的電器高櫃保持不變，其他也都不變。`},
+   {p:'「面對水槽左手邊」這種以人站位描述的說法容易有歧義，優先用東西南北、櫃組名稱或截圖圈出位置。'},
+   {h:'步驟 6：匯出 SketchUp 檔'},
+   {prompt:`請把這個 3D 模型匯出成 COLLADA（.dae）檔，給 SketchUp 匯入編輯：
+- 單位公尺，Z 軸朝上，原點在模型西南角
+- 牆體用全高，不要剖切
+- 每件家具是獨立群組，群組名稱用中文（例如「QUEEN SIZE 雙人床」）
+- 用直角方塊與較少的圓柱面，控制檔案大小
+- 材質保留顏色，玻璃保留半透明`},
+   {p:'在 SketchUp：「檔案 › 匯入」選 .dae，勾選「合併共平面的表面」，再「另存新檔」成 .skp。'},
+   {h:'步驟 7：截圖與提案簡報'},
+   {prompt:`請幫我規劃 4 張人視角截圖：客餐廳、主臥、次臥、廚房。
+每張列出：站立位置（在哪個角落）、朝向、畫面要包含的主要家具。`},
+   {prompt:`你是室內設計師。請為這間兩房住宅規劃 12 頁提案簡報大綱：
+封面、案例概要（面積、房型、外框、淨高）、平面到 3D 對照、
+尺寸換算方式、各空間面積、客餐廳、主臥、次臥與更衣室、廚房與衛浴、
+風格設定、SketchUp 交付方式、待確認事項。
+每頁列出標題、重點文字（30 字內）與要放的圖。
+最後一頁列出所有假設值與確認方式。
+[貼上座標表與各空間面積]`}]},
+];
+const ORDER = ['dock','shed','studio','workshop','tower','photo','stage','light','cabin'];
+
+// 進度只存在這位使用者的瀏覽器
+const KEY = 'prompt-island-v1';
+let state = {got:[], checks:{}, at:'dock'};
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.got)) state = Object.assign(state, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId = id => SPOTS.find(s => s.id === id);
+
+// ---------- 島民頭像 ----------
+function face(n, size = 80) {
+  const c = n.color, dark = '#1f2a24';
+  const ears = {
+    round: `<circle cx="20" cy="20" r="9" fill="${c}"/><circle cx="60" cy="20" r="9" fill="${c}"/>`,
+    point: `<path d="M14 30 L18 6 L34 20Z M66 30 L62 6 L46 20Z" fill="${c}"/>`,
+    flop: `<ellipse cx="13" cy="38" rx="8" ry="14" fill="#d9d1c0"/><ellipse cx="67" cy="38" rx="8" ry="14" fill="#d9d1c0"/>`,
+    crest: `<path d="M40 14 L32 0 M40 14 L40 -2 M40 14 L48 0" stroke="${c}" stroke-width="3"/><circle cx="32" cy="1" r="3" fill="#e8b43c"/><circle cx="40" cy="-1" r="3" fill="#e8b43c"/><circle cx="48" cy="1" r="3" fill="#e8b43c"/>`,
+    claw: `<path d="M6 40 q-4 -14 8 -16 q-2 8 6 8 z M74 40 q4 -14 -8 -16 q2 8 -6 8 z" fill="${c}"/>`,
+    none: ''
+  }[n.ear] || '';
+  const shell = n.shell ? `<ellipse cx="40" cy="72" rx="30" ry="12" fill="#4f7a3a"/>` : '';
+  const belly = n.belly ? `<ellipse cx="40" cy="50" rx="18" ry="20" fill="#f4f1ea"/>` : '';
+  const beak = (n.ear === 'none' && !n.shell) || n.ear === 'crest' ? `<path d="M36 50 L44 50 L40 58Z" fill="#f2a33a"/>` : `<ellipse cx="40" cy="50" rx="4" ry="3" fill="${dark}"/>`;
+  return `<svg viewBox="-4 -6 88 92" width="${size}" height="${size}" aria-hidden="true">${shell}${ears}<circle cx="40" cy="44" r="28" fill="${c}"/>${belly}<circle cx="31" cy="40" r="4" fill="${dark}"/><circle cx="49" cy="40" r="4" fill="${dark}"/><circle cx="32" cy="39" r="1.3" fill="#fff"/><circle cx="50" cy="39" r="1.3" fill="#fff"/><circle cx="24" cy="50" r="4" fill="#f29a8b" opacity=".55"/><circle cx="56" cy="50" r="4" fill="#f29a8b" opacity=".55"/>${beak}</svg>`;
+}
+
+// ---------- 地圖 ----------
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+function trees() {
+  const spots = SPOTS.map(s => [s.x, s.y]);
+  let out = '';
+  for (let i = 0; i < 140 && out.length < 60000; i++) {
+    const x = 120 + rnd() * 960, y = 110 + rnd() * 560;
+    const inIsland = ((x - 610) / 520) ** 2 + ((y - 400) / 300) ** 2 < 1;
+    if (!inIsland || spots.some(([a, b]) => Math.hypot(a - x, b - y) < 95)) continue;
+    if (Math.abs(y - (420 + (x - 600) * 0.05)) < 30) continue;
+    const s = 0.7 + rnd() * 0.6;
+    out += rnd() < 0.5
+      ? `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})"><ellipse cx="0" cy="18" rx="16" ry="5" fill="#000" opacity=".12"/><rect x="-3" y="2" width="6" height="16" fill="#7a5233"/><circle r="17" cy="-6" fill="#3f8f3a"/><circle r="10" cx="-5" cy="-12" fill="#57a84a"/></g>`
+      : `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})"><ellipse cx="0" cy="18" rx="14" ry="4" fill="#000" opacity=".12"/><rect x="-2.5" y="4" width="5" height="14" fill="#7a5233"/><path d="M0 -26 L16 6 L-16 6Z" fill="#2f7a45"/><path d="M0 -16 L12 10 L-12 10Z" fill="#3b8c50"/></g>`;
+  }
+  for (let i = 0; i < 40; i++) {
+    const x = 160 + rnd() * 900, y = 140 + rnd() * 520;
+    if (((x - 610) / 500) ** 2 + ((y - 400) / 285) ** 2 > 1) continue;
+    out += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="4" fill="${['#fff3a8','#ffb3c1','#ffffff'][i % 3]}"/>`;
+  }
+  return out;
+}
+function house(s, i) {
+  const got = state.got.includes(s.id);
+  return `<g class="spot" tabindex="0" role="button" data-id="${s.id}" aria-label="${esc(s.time + ' ' + s.name + '：' + s.topic)}" transform="translate(${s.x} ${s.y})">
+    <circle class="halo" r="62"/>
+    <ellipse cx="0" cy="34" rx="46" ry="10" fill="#000" opacity=".14"/>
+    <rect x="-34" y="-6" width="68" height="40" rx="4" fill="#fff6e3"/>
+    <path d="M-44 -4 L0 -40 L44 -4Z" fill="${s.roof}"/>
+    <rect x="-9" y="10" width="18" height="24" rx="3" fill="#8a5a3a"/>
+    <rect x="-27" y="4" width="12" height="11" rx="2" fill="#9fd3f2"/><rect x="15" y="4" width="12" height="11" rx="2" fill="#9fd3f2"/>
+    ${got ? `<g transform="translate(30 -36)"><circle r="14" fill="var(--gold)" stroke="#fff" stroke-width="3"/><path d="M-6 0 L-1 5 L7 -5" stroke="#1f2a24" stroke-width="3" fill="none"/></g>` : `<g transform="translate(30 -36)"><circle r="14" fill="#fff"/><text y="6" text-anchor="middle" font-size="16" font-weight="700" fill="var(--accent)">${i + 1}</text></g>`}
+    <text class="tag t" y="62" text-anchor="middle">${esc(s.time)}</text>
+    <text class="tag" y="86" text-anchor="middle">${esc(s.name)}</text>
+  </g>`;
+}
+function drawMap() {
+  const pts = ORDER.map(id => byId(id));
+  let d = `M${pts[0].x} ${pts[0].y + 30}`;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    d += ` Q${(a.x + b.x) / 2 + (i % 2 ? 40 : -40)} ${(a.y + b.y) / 2 + 40} ${b.x} ${b.y + 30}`;
+  }
+  const at = byId(state.at) || pts[0];
+  seed = 11;
+  document.getElementById('map').innerHTML = `<svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" role="img" aria-label="提示詞島地圖">
+    <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46a8e0"/><stop offset="1" stop-color="#2a86c6"/></linearGradient></defs>
+    <rect width="1200" height="760" fill="url(#sea)"/>
+    ${[0,1,2,3,4,5,6].map(i => `<path d="M${40 + i * 170} ${60 + (i % 3) * 230} q20 -10 40 0 t40 0" stroke="#bfe5fb" stroke-width="4" fill="none" opacity=".7"/>`).join('')}
+    <path d="M610 92 C900 80 1150 200 1140 410 C1130 640 900 720 610 712 C330 705 70 640 78 410 C86 190 330 100 610 92Z" fill="var(--sand)"/>
+    <path d="M610 120 C880 112 1105 215 1098 405 C1090 610 880 680 610 676 C350 672 120 610 126 405 C132 215 350 128 610 120Z" fill="var(--grass)"/>
+    <path d="M610 170 C840 165 1040 250 1035 400 C1030 560 850 620 610 618 C380 616 190 560 196 400 C202 250 380 175 610 170Z" fill="var(--grass2)" opacity=".35"/>
+    <path d="M560 122 C590 230 520 300 600 380 C680 460 640 560 700 676" stroke="#6cc2ee" stroke-width="22" fill="none" stroke-linecap="round"/>
+    <path d="M${pts[0].x - 120} ${pts[0].y + 90} L${pts[0].x - 20} ${pts[0].y + 40}" stroke="#a87a4f" stroke-width="26" stroke-linecap="round"/>
+    <path d="${d}" stroke="var(--path)" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${d}" stroke="#f6e2b8" stroke-width="6" fill="none" stroke-dasharray="2 18" stroke-linecap="round"/>
+    ${[[612,330],[655,500]].map(([x,y]) => `<rect x="${x - 26}" y="${y - 10}" width="52" height="20" rx="4" fill="#b98a5c"/>`).join('')}
+    ${trees()}
+    ${SPOTS.map((s, i) => house(s, ORDER.indexOf(s.id))).join('')}
+    <g id="player" style="transform:translate(${at.x + 48}px,${at.y + 22}px)">
+      <ellipse cx="0" cy="22" rx="14" ry="4" fill="#000" opacity=".2"/>
+      <rect x="-9" y="2" width="18" height="18" rx="6" fill="#f6c343"/>
+      <circle cy="-6" r="12" fill="#f7d7b5"/>
+      <path d="M-15 -8 Q0 -30 15 -8 Q0 -14 -15 -8Z" fill="#f6c343"/>
+      <circle cx="-4" cy="-4" r="1.8" fill="#1f2a24"/><circle cx="4" cy="-4" r="1.8" fill="#1f2a24"/>
+    </g>
+  </svg>`;
+  document.querySelectorAll('.spot').forEach(g => {
+    g.addEventListener('click', () => go(g.dataset.id));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(g.dataset.id); } });
+  });
+}
+
+// ---------- 背包與行程表 ----------
+function drawBag() {
+  const n = state.got.length;
+  document.getElementById('count').textContent = `提示詞卡 ${n} / ${SPOTS.length}`;
+  document.getElementById('cards').innerHTML = ORDER.map(id => `<i class="${state.got.includes(id) ? 'on' : ''}"></i>`).join('');
+  document.getElementById('done').hidden = n < SPOTS.length;
+  document.getElementById('grid').innerHTML = ORDER.map(id => {
+    const s = byId(id), on = state.got.includes(id);
+    return `<button class="item" type="button" data-id="${id}">${face(s.npc, 48)}<span><span class="tm">${esc(s.time)}</span> <span class="nm">${esc(s.topic)}</span><br><span class="np">${esc(s.name)} · ${esc(s.npc.name)}</span></span><span class="st ${on ? 'on' : ''}">${on ? '已收下' : '未拜訪'}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.item').forEach(b => b.addEventListener('click', () => go(b.dataset.id)));
+}
+
+// ---------- 對話面板 ----------
+const panel = document.getElementById('panel'), scrim = document.getElementById('scrim');
+let current = null, lastFocus = null;
+function block(b, sid) {
+  if (b.p) return `<p>${esc(b.p)}</p>`;
+  if (b.h) return `<h3>${esc(b.h)}</h3>`;
+  if (b.ol) return `<ol>${b.ol.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
+  if (b.ul) return `<ul>${b.ul.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  if (b.prompt) return `<div class="pr"><button type="button" class="copy">複製</button><pre>${esc(b.prompt)}</pre></div>`;
+  if (b.steps) return `<div class="steps">${b.steps.map(([n, t]) => `<div><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join('')}</div>`;
+  if (b.check) return b.check.map((t, i) => { const k = sid + i; return `<label class="chk"><input type="checkbox" id="chk-${k}" data-k="${k}" ${state.checks[k] ? 'checked' : ''}><span>${esc(t)}</span></label>`; }).join('');
+  return '';
+}
+function openPanel(id) {
+  const s = byId(id); current = id; lastFocus = document.activeElement;
+  document.getElementById('pface').outerHTML = face(s.npc, 72).replace('<svg', '<svg id="pface"');
+  document.getElementById('pwho').textContent = s.npc.name;
+  document.getElementById('pwhere').textContent = `${s.time} · ${s.name} · ${s.topic}`;
+  document.getElementById('psay').textContent = `「${s.npc.say}」`;
+  document.getElementById('pbody').innerHTML = s.body.map(b => block(b, id)).join('');
+  document.getElementById('pbody').scrollTop = 0;
+  refreshGet();
+  panel.hidden = false; scrim.hidden = false;
+  document.getElementById('pclose').focus();
+}
+function refreshGet() {
+  const has = state.got.includes(current), btn = document.getElementById('pget');
+  btn.disabled = has; btn.textContent = has ? '已收下這張卡' : '收下提示詞卡';
+  const left = SPOTS.length - state.got.length;
+  document.getElementById('pnote').textContent = has ? (left ? `還有 ${left} 張卡在島上等你` : '全部收齊了！') : '讀完、複製好提示詞後收下';
+}
+function closePanel() { panel.hidden = true; scrim.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+document.getElementById('pclose').addEventListener('click', closePanel);
+scrim.addEventListener('click', closePanel);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
+document.getElementById('pget').addEventListener('click', () => {
+  if (!state.got.includes(current)) state.got.push(current);
+  save(); refreshGet(); drawBag(); drawMap();
+});
+document.getElementById('pbody').addEventListener('click', e => {
+  const b = e.target.closest('.copy'); if (!b) return;
+  const pre = b.nextElementSibling;
+  const done = () => { b.textContent = '已複製'; setTimeout(() => b.textContent = '複製', 1600); };
+  try {
+    navigator.clipboard.writeText(pre.textContent).then(done, () => { selectText(pre); b.textContent = '已選取，請按複製'; });
+  } catch (err) { selectText(pre); b.textContent = '已選取，請按複製'; }
+});
+function selectText(el) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+document.getElementById('pbody').addEventListener('change', e => {
+  const k = e.target.dataset.k; if (!k) return; state.checks[k] = e.target.checked; save();
+});
+
+// ---------- 走路 ----------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function go(id) {
+  const s = byId(id), p = document.getElementById('player');
+  if (!s) return;
+  const same = state.at === id;
+  state.at = id; save();
+  if (p) p.style.transform = `translate(${s.x + 48}px,${s.y + 22}px)`;
+  setTimeout(() => openPanel(id), same || reduce ? 0 : 950);
+}
+document.getElementById('reset').addEventListener('click', () => {
+  const b = document.getElementById('reset');
+  if (b.dataset.sure) { state = {got: [], checks: {}, at: 'dock'}; save(); delete b.dataset.sure; b.textContent = '重新開始'; drawMap(); drawBag(); return; }
+  b.dataset.sure = '1'; b.textContent = '確定清除進度？再按一次';
+  setTimeout(() => { delete b.dataset.sure; b.textContent = '重新開始'; }, 3000);
+});
+
+drawMap(); drawBag();
+}
+</script>
