@@ -329,7 +329,7 @@ const FURNITURE = [
   F('tallCabinet', '鞋櫃',              [806, 1167, 848, 1310], 'W', { h: 2.2 }),
   // 廚房
   F('kitchen',     '廚具',              [1335, 1128, 1620, 1200], 'N', { flip: true }),
-  F('tallCabinet', '電器高櫃',          [1620, 1128, 1695, 1200], 'N', { h: 2.2 }),
+  F('fridgeCabinet', '冰箱櫃',          [1620, 1128, 1695, 1200], 'N'),   // 面對水槽的左手邊
 ];
 
 /* =========================================================
@@ -837,6 +837,17 @@ const BUILD = {
     const left = cx - 0.4 + w / 2, right = w / 2 - (cx + 0.4);
     blk(g, M.white, -w / 2 + left / 2, -d / 2 + 0.18, left, 0.35, 1.5, 0.72, 0.004); // 吊櫃
     if (right > 0.1) blk(g, M.white, w / 2 - right / 2, -d / 2 + 0.18, right, 0.35, 1.5, 0.72, 0.004);
+  },
+  fridgeCabinet(g, w, d) {                                                        // 冰箱放在櫃體內，上方吊櫃
+    for (const sx of [-1, 1]) blk(g, M.white, sx * (w / 2 - 0.01), 0, 0.02, d, 0, 2.4, 0.003);
+    blk(g, M.white, 0, -d / 2 + 0.01, w, 0.02, 0, 2.4, 0.003);
+    blk(g, M.gap, 0, 0, w - 0.04, d - 0.04, 1.9, 0.5, 0.004);
+    blk(g, M.white, 0, d / 2 - 0.012, w - 0.046, 0.024, 1.91, 0.48, 0.004);
+    blk(g, M.black, w / 2 - 0.07, d / 2 + 0.004, 0.08, 0.012, 1.95, 0.012, 0.003);
+    const fg = new THREE.Group();
+    BUILD.fridge(fg, w - 0.06, d - 0.04);
+    fg.position.z = 0.01;
+    g.add(fg);
   },
   fridge(g, w, d) {
     blk(g, M.steel, 0, -0.01, w - 0.02, d - 0.04, 0, 1.85, 0.02);
