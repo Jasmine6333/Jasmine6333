@@ -76,6 +76,11 @@ button:focus-visible,.spot:focus-visible{outline:3px solid var(--accent);outline
 .get[disabled]{background:#e7e1d1;color:var(--soft);cursor:default}
 .pf small{color:var(--soft);font-size:13px}
 .peer{transition:transform 1s ease-in-out}
+.colors{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.colors>span{font-size:14px;color:var(--soft)}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw button{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--sand);padding:0}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .peer text{font-family:Huninn,sans-serif;font-size:16px;paint-order:stroke;stroke:#fff;stroke-width:5px;fill:var(--ink)}
 .online{max-width:1240px;margin:0 auto 14px;background:var(--paper);border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .online h3{margin:0 6px 0 0;font-family:Huninn,sans-serif;font-weight:400;font-size:18px}
@@ -89,6 +94,7 @@ button:focus-visible,.spot:focus-visible{outline:3px solid var(--accent);outline
   <h1>提示詞島</h1>
   <p class="sub">AI 室內設計實作一日班的學員講義。照上課順序走遍全島，向島民收下 9 張提示詞卡。</p>
   <div class="bag" aria-live="polite"><b id="count">提示詞卡 0 / 9</b><div class="cards" id="cards"></div></div>
+  <div class="colors" role="group" aria-label="選擇你的代表色"><span>代表色</span><div class="sw" id="swatches"></div></div>
   <button class="ghost" id="reset" type="button">重新開始</button>
 </header>
 
@@ -370,9 +376,9 @@ function drawMap() {
     <g id="others"></g>
     <g id="player" style="transform:translate(${at.x + 48}px,${at.y + 22}px)">
       <ellipse cx="0" cy="22" rx="14" ry="4" fill="#000" opacity=".2"/>
-      <rect x="-9" y="2" width="18" height="18" rx="6" fill="#f6c343"/>
+      <rect x="-9" y="2" width="18" height="18" rx="6" fill="${myColor()}"/>
       <circle cy="-6" r="12" fill="#f7d7b5"/>
-      <path d="M-15 -8 Q0 -30 15 -8 Q0 -14 -15 -8Z" fill="#f6c343"/>
+      <path d="M-15 -8 Q0 -30 15 -8 Q0 -14 -15 -8Z" fill="${myColor()}"/>
       <circle cx="-4" cy="-4" r="1.8" fill="#1f2a24"/><circle cx="4" cy="-4" r="1.8" fill="#1f2a24"/>
     </g>
   </svg>`;
@@ -460,7 +466,7 @@ function go(id) {
 }
 document.getElementById('reset').addEventListener('click', () => {
   const b = document.getElementById('reset');
-  if (b.dataset.sure) { state = {got: [], checks: {}, at: 'dock'}; save(); share(); delete b.dataset.sure; b.textContent = '重新開始'; drawMap(); drawBag(); return; }
+  if (b.dataset.sure) { state = {got: [], checks: {}, at: 'dock', color: state.color}; save(); share(); delete b.dataset.sure; b.textContent = '重新開始'; drawMap(); drawBag(); return; }
   b.dataset.sure = '1'; b.textContent = '確定清除進度？再按一次';
   setTimeout(() => { delete b.dataset.sure; b.textContent = '重新開始'; }, 3000);
 });
@@ -469,13 +475,24 @@ document.getElementById('reset').addEventListener('click', () => {
 const NS = 'http://www.w3.org/2000/svg';
 const T0 = Date.now();
 let room = null, usr = null, me = null, peersNow = [], names = {};
+// 代表色：自己選的優先，否則用平台給的顏色
+const PALETTE = [['#f6c343','黃'],['#f07b3f','橘'],['#e0524a','紅'],['#e889b5','粉'],['#8e6bd1','紫'],['#3f86d9','藍'],['#1fa79a','青'],['#5aa83a','綠']];
+function myColor() { return (PALETTE.some(([c]) => c === state.color) && state.color) || me?.color || PALETTE[0][0]; }
+function drawSwatches() {
+  const box = document.getElementById('swatches'), cur = myColor();
+  box.innerHTML = PALETTE.map(([c, n]) => `<button type="button" data-c="${c}" style="background:${c}" aria-label="${n}色" aria-pressed="${c === cur}" title="${n}色"></button>`).join('');
+}
+document.getElementById('swatches').addEventListener('click', e => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  state.color = b.dataset.c; save(); share(); drawSwatches(); drawMap();
+});
 const okColor = c => typeof c === 'string' && c.length < 40 && CSS.supports('color', c) ? c : '#7fa7c9';
 const peerId = p => p.by || (typeof p.presence?.id === 'string' ? p.presence.id : null);
 const nameOf = p => { const id = peerId(p); return (id && names[id]) || (p.guest ? '訪客' : '島民'); };
 const atOf = p => typeof p.presence?.at === 'string' && byId(p.presence.at) ? p.presence.at : null;
 function share() {
   if (!room) return;
-  room.presence({ at: state.at, cards: state.got.length, c: me?.color || null, id: me?.id || null, who: me?.color ? { c: me.color, t: T0 } : null }).catch(() => {});
+  room.presence({ at: state.at, cards: state.got.length, c: myColor(), id: me?.id || null, who: { c: myColor(), t: T0 } }).catch(() => {});
 }
 function renderOthers() {
   const layer = document.getElementById('others');
@@ -514,7 +531,7 @@ function renderOthers() {
     const s = document.createElement('span'); s.textContent = `${where} · ${cards} 張卡`;
     c.append(dot, b, s); box.appendChild(c);
   };
-  chip(okColor(me?.color), '你', byId(state.at).name, state.got.length);
+  chip(myColor(), '你', byId(state.at).name, state.got.length);
   list.forEach(p => chip(okColor(p.presence.c), p.isMe ? '你（另一個分頁）' : nameOf(p), byId(atOf(p)).name, Number(p.presence.cards) || 0));
 }
 async function resolveNames() {
@@ -529,13 +546,13 @@ async function resolveNames() {
 async function joinIsland() {
   if (!window.claude?.use) return;
   [room, usr] = await Promise.all([claude.use('room'), claude.use('user')]);
-  if (usr) me = await usr.me();
+  if (usr) { me = await usr.me(); drawMap(); drawSwatches(); }
   if (!room) return;
   room.onPeers(ch => { peersNow = ch.peers; renderOthers(); resolveNames(); }, () => { peersNow = []; renderOthers(); });
   share();
 }
 
-drawMap(); drawBag();
+drawMap(); drawBag(); drawSwatches();
 joinIsland().catch(() => {});
 }
 </script>
