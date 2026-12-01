@@ -75,7 +75,14 @@ button:focus-visible,.spot:focus-visible{outline:3px solid var(--accent);outline
 .get{border:0;border-radius:999px;background:var(--accent);color:#fff;padding:10px 20px;font-size:16px;font-weight:700}
 .get[disabled]{background:#e7e1d1;color:var(--soft);cursor:default}
 .pf small{color:var(--soft);font-size:13px}
-@media(prefers-reduced-motion:reduce){#player{transition:none}}
+.peer{transition:transform 1s ease-in-out}
+.peer text{font-family:Huninn,sans-serif;font-size:16px;paint-order:stroke;stroke:#fff;stroke-width:5px;fill:var(--ink)}
+.online{max-width:1240px;margin:0 auto 14px;background:var(--paper);border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.online h3{margin:0 6px 0 0;font-family:Huninn,sans-serif;font-weight:400;font-size:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--sand);border-radius:999px;padding:3px 10px;font-size:14px}
+.chip i{width:12px;height:12px;border-radius:50%;display:block;flex:0 0 auto}
+.chip span{color:var(--soft)}
+@media(prefers-reduced-motion:reduce){#player,.peer{transition:none}}
 </style>
 
 <header class="band">
@@ -91,6 +98,7 @@ button:focus-visible,.spot:focus-visible{outline:3px solid var(--accent);outline
 </div>
 
 <section class="band list">
+  <div class="online" id="online" hidden></div>
   <div class="done" id="done" hidden>全島走完了！9 張提示詞卡都收齊，可以開始做你的 3D 模型和提案簡報。</div>
   <h2>今日行程</h2>
   <div class="grid" id="grid"></div>
@@ -359,6 +367,7 @@ function drawMap() {
     ${[[612,330],[655,500]].map(([x,y]) => `<rect x="${x - 26}" y="${y - 10}" width="52" height="20" rx="4" fill="#b98a5c"/>`).join('')}
     ${trees()}
     ${SPOTS.map((s, i) => house(s, ORDER.indexOf(s.id))).join('')}
+    <g id="others"></g>
     <g id="player" style="transform:translate(${at.x + 48}px,${at.y + 22}px)">
       <ellipse cx="0" cy="22" rx="14" ry="4" fill="#000" opacity=".2"/>
       <rect x="-9" y="2" width="18" height="18" rx="6" fill="#f6c343"/>
@@ -367,6 +376,7 @@ function drawMap() {
       <circle cx="-4" cy="-4" r="1.8" fill="#1f2a24"/><circle cx="4" cy="-4" r="1.8" fill="#1f2a24"/>
     </g>
   </svg>`;
+  renderOthers();
   document.querySelectorAll('.spot').forEach(g => {
     g.addEventListener('click', () => go(g.dataset.id));
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(g.dataset.id); } });
@@ -423,7 +433,7 @@ scrim.addEventListener('click', closePanel);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
 document.getElementById('pget').addEventListener('click', () => {
   if (!state.got.includes(current)) state.got.push(current);
-  save(); refreshGet(); drawBag(); drawMap();
+  save(); share(); refreshGet(); drawBag(); drawMap();
 });
 document.getElementById('pbody').addEventListener('click', e => {
   const b = e.target.closest('.copy'); if (!b) return;
@@ -444,17 +454,88 @@ function go(id) {
   const s = byId(id), p = document.getElementById('player');
   if (!s) return;
   const same = state.at === id;
-  state.at = id; save();
+  state.at = id; save(); share();
   if (p) p.style.transform = `translate(${s.x + 48}px,${s.y + 22}px)`;
   setTimeout(() => openPanel(id), same || reduce ? 0 : 950);
 }
 document.getElementById('reset').addEventListener('click', () => {
   const b = document.getElementById('reset');
-  if (b.dataset.sure) { state = {got: [], checks: {}, at: 'dock'}; save(); delete b.dataset.sure; b.textContent = '重新開始'; drawMap(); drawBag(); return; }
+  if (b.dataset.sure) { state = {got: [], checks: {}, at: 'dock'}; save(); share(); delete b.dataset.sure; b.textContent = '重新開始'; drawMap(); drawBag(); return; }
   b.dataset.sure = '1'; b.textContent = '確定清除進度？再按一次';
   setTimeout(() => { delete b.dataset.sure; b.textContent = '重新開始'; }, 3000);
 });
 
+// ---------- 同島玩家：用 room 即時顯示其他人走到哪裡 ----------
+const NS = 'http://www.w3.org/2000/svg';
+const T0 = Date.now();
+let room = null, usr = null, me = null, peersNow = [], names = {};
+const okColor = c => typeof c === 'string' && c.length < 40 && CSS.supports('color', c) ? c : '#7fa7c9';
+const peerId = p => p.by || (typeof p.presence?.id === 'string' ? p.presence.id : null);
+const nameOf = p => { const id = peerId(p); return (id && names[id]) || (p.guest ? '訪客' : '島民'); };
+const atOf = p => typeof p.presence?.at === 'string' && byId(p.presence.at) ? p.presence.at : null;
+function share() {
+  if (!room) return;
+  room.presence({ at: state.at, cards: state.got.length, c: me?.color || null, id: me?.id || null, who: me?.color ? { c: me.color, t: T0 } : null }).catch(() => {});
+}
+function renderOthers() {
+  const layer = document.getElementById('others');
+  const list = peersNow.filter(p => p.kind === 'viewer' && !p.sameTab && atOf(p));
+  if (layer) {
+    const count = {}, seen = new Set();
+    list.forEach(p => {
+      const s = byId(atOf(p)), i = (count[s.id] = (count[s.id] || 0) + 1) - 1;
+      const x = s.x - 58 - (i % 3) * 32, y = s.y + 18 + Math.floor(i / 3) * 34;
+      let g = [...layer.children].find(n => n.dataset.peer === p.peer);
+      if (!g) {
+        g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'peer'); g.dataset.peer = p.peer;
+        g.innerHTML = '<ellipse cx="0" cy="22" rx="13" ry="4" fill="#000" opacity=".2"/><rect class="coat" x="-9" y="2" width="18" height="18" rx="6"/><circle cy="-6" r="12" fill="#f7d7b5"/><path class="hat" d="M-15 -8 Q0 -30 15 -8 Q0 -14 -15 -8Z"/><circle cx="-4" cy="-4" r="1.8" fill="#1f2a24"/><circle cx="4" cy="-4" r="1.8" fill="#1f2a24"/><text y="-24" text-anchor="middle"></text>';
+        g.style.transform = `translate(${x}px,${y}px)`;
+        layer.appendChild(g);
+      }
+      const col = okColor(p.presence.c);
+      g.querySelector('.coat').setAttribute('fill', col);
+      g.querySelector('.hat').setAttribute('fill', col);
+      g.querySelector('text').textContent = p.isMe ? '你（另一個分頁）' : nameOf(p);
+      g.style.transform = `translate(${x}px,${y}px)`;
+      seen.add(p.peer);
+    });
+    [...layer.children].forEach(g => { if (!seen.has(g.dataset.peer)) g.remove(); });
+  }
+  const box = document.getElementById('online');
+  if (!room || !peersNow.length) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = '';
+  const h = document.createElement('h3'); h.textContent = `現在在島上（${list.length + 1} 人）`; box.appendChild(h);
+  const chip = (col, who, where, cards) => {
+    const c = document.createElement('span'); c.className = 'chip';
+    const dot = document.createElement('i'); dot.style.background = col;
+    const b = document.createElement('b'); b.textContent = who;
+    const s = document.createElement('span'); s.textContent = `${where} · ${cards} 張卡`;
+    c.append(dot, b, s); box.appendChild(c);
+  };
+  chip(okColor(me?.color), '你', byId(state.at).name, state.got.length);
+  list.forEach(p => chip(okColor(p.presence.c), p.isMe ? '你（另一個分頁）' : nameOf(p), byId(atOf(p)).name, Number(p.presence.cards) || 0));
+}
+async function resolveNames() {
+  if (!usr) return;
+  const ids = [...new Set(peersNow.map(peerId).filter(Boolean))];
+  if (!ids.length) return;
+  const ps = await usr.profiles(ids);
+  let changed = false;
+  ids.forEach(id => { const n = ps[id]?.name || ''; if (n && names[id] !== n) { names[id] = n; changed = true; } });
+  if (changed) renderOthers();
+}
+async function joinIsland() {
+  if (!window.claude?.use) return;
+  [room, usr] = await Promise.all([claude.use('room'), claude.use('user')]);
+  if (usr) me = await usr.me();
+  if (!room) return;
+  room.onPeers(ch => { peersNow = ch.peers; renderOthers(); resolveNames(); }, () => { peersNow = []; renderOthers(); });
+  share();
+}
+
 drawMap(); drawBag();
+joinIsland().catch(() => {});
 }
 </script>
