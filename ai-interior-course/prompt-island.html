@@ -76,12 +76,30 @@ button:focus-visible,.spot:focus-visible{outline:3px solid var(--accent);outline
 .get[disabled]{background:#e7e1d1;color:var(--soft);cursor:default}
 .pf small{color:var(--soft);font-size:13px}
 .peer{transition:transform 1s ease-in-out}
+.nick{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+.nick input{font:inherit;font-size:16px;width:9em;border:2px solid var(--sand);border-radius:999px;padding:5px 12px;background:#fff;color:var(--ink)}
+.peer text,.metag{font-family:Huninn,sans-serif;font-size:16px;paint-order:stroke;stroke:#fff;stroke-width:5px;fill:var(--ink)}
+.bub rect{fill:#fff;stroke:var(--ink);stroke-width:2}
+.bub path{fill:#fff;stroke:var(--ink);stroke-width:2}
+.bub text{font-family:"Noto Sans TC",sans-serif;font-size:16px;fill:var(--ink);stroke:none}
+.chat{max-width:1240px;margin:0 auto 14px;background:var(--paper);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.chat-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chat-head h3{margin:0;font-family:Huninn,sans-serif;font-weight:400;font-size:18px}
+.chat-head small{color:var(--soft);font-size:13px}
+.log{max-height:220px;overflow-y:auto;display:grid;gap:6px;align-content:start;background:#fff;border-radius:12px;padding:10px;min-height:60px}
+.log p{margin:0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.log b{margin-right:6px}
+.log i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.log time{color:var(--soft);font-size:12px;margin-right:6px}
+.log .empty{color:var(--soft)}
+#chatform{display:flex;gap:8px}
+#chatin{flex:1;font:inherit;font-size:16px;border:2px solid var(--sand);border-radius:999px;padding:8px 14px;background:#fff;color:var(--ink)}
+#chatform .get{padding:8px 18px}
 .colors{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .colors>span{font-size:14px;color:var(--soft)}
 .sw{display:flex;gap:6px;flex-wrap:wrap}
 .sw button{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--sand);padding:0}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-.peer text{font-family:Huninn,sans-serif;font-size:16px;paint-order:stroke;stroke:#fff;stroke-width:5px;fill:var(--ink)}
 .online{max-width:1240px;margin:0 auto 14px;background:var(--paper);border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .online h3{margin:0 6px 0 0;font-family:Huninn,sans-serif;font-weight:400;font-size:18px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--sand);border-radius:999px;padding:3px 10px;font-size:14px}
@@ -94,6 +112,7 @@ button:focus-visible,.spot:focus-visible{outline:3px solid var(--accent);outline
   <h1>提示詞島</h1>
   <p class="sub">AI 室內設計實作一日班的學員講義。照上課順序走遍全島，向島民收下 9 張提示詞卡。</p>
   <div class="bag" aria-live="polite"><b id="count">提示詞卡 0 / 9</b><div class="cards" id="cards"></div></div>
+  <label class="nick" for="nick">名字 <input id="nick" maxlength="12" placeholder="輸入你的名字" autocomplete="nickname"></label>
   <div class="colors" role="group" aria-label="選擇你的代表色"><span>代表色</span><div class="sw" id="swatches"></div></div>
   <button class="ghost" id="reset" type="button">重新開始</button>
 </header>
@@ -105,6 +124,11 @@ button:focus-visible,.spot:focus-visible{outline:3px solid var(--accent);outline
 
 <section class="band list">
   <div class="online" id="online" hidden></div>
+  <div class="chat" id="chat" hidden>
+    <div class="chat-head"><h3>島上聊天</h3><small id="chatnote">訊息只給現在在島上的人看，不會保存</small></div>
+    <div class="log" id="log" aria-live="polite"><p class="empty">還沒有人說話，打聲招呼吧！</p></div>
+    <form id="chatform" autocomplete="off"><input id="chatin" maxlength="120" placeholder="跟大家說點什麼…" aria-label="聊天訊息"><button class="get" type="submit" id="chatsend">送出</button></form>
+  </div>
   <div class="done" id="done" hidden>全島走完了！9 張提示詞卡都收齊，可以開始做你的 3D 模型和提案簡報。</div>
   <h2>今日行程</h2>
   <div class="grid" id="grid"></div>
@@ -380,8 +404,10 @@ function drawMap() {
       <circle cy="-6" r="12" fill="#f7d7b5"/>
       <path d="M-15 -8 Q0 -30 15 -8 Q0 -14 -15 -8Z" fill="${myColor()}"/>
       <circle cx="-4" cy="-4" r="1.8" fill="#1f2a24"/><circle cx="4" cy="-4" r="1.8" fill="#1f2a24"/>
+      <text class="metag" y="-26" text-anchor="middle">${esc(myName())}</text>
     </g>
   </svg>`;
+  if (myBubble && myBubble.until > Date.now()) setBubble(document.getElementById('player'), myBubble.text);
   renderOthers();
   document.querySelectorAll('.spot').forEach(g => {
     g.addEventListener('click', () => go(g.dataset.id));
@@ -488,11 +514,13 @@ document.getElementById('swatches').addEventListener('click', e => {
 });
 const okColor = c => typeof c === 'string' && c.length < 40 && CSS.supports('color', c) ? c : '#7fa7c9';
 const peerId = p => p.by || (typeof p.presence?.id === 'string' ? p.presence.id : null);
-const nameOf = p => { const id = peerId(p); return (id && names[id]) || (p.guest ? '訪客' : '島民'); };
+const cleanText = (s, n) => typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n) : '';
+const nameOf = p => { const id = peerId(p); return cleanText(p.presence?.nick, 12) || (id && names[id]) || (p.guest ? '訪客' : '島民'); };
+function myName() { return state.nick || me?.name || '你'; }
 const atOf = p => typeof p.presence?.at === 'string' && byId(p.presence.at) ? p.presence.at : null;
 function share() {
   if (!room) return;
-  room.presence({ at: state.at, cards: state.got.length, c: myColor(), id: me?.id || null, who: { c: myColor(), t: T0 } }).catch(() => {});
+  room.presence({ at: state.at, cards: state.got.length, nick: state.nick || null, c: myColor(), id: me?.id || null, who: { c: myColor(), t: T0 } }).catch(() => {});
 }
 function renderOthers() {
   const layer = document.getElementById('others');
@@ -513,7 +541,9 @@ function renderOthers() {
       const col = okColor(p.presence.c);
       g.querySelector('.coat').setAttribute('fill', col);
       g.querySelector('.hat').setAttribute('fill', col);
-      g.querySelector('text').textContent = p.isMe ? '你（另一個分頁）' : nameOf(p);
+      g.querySelector('text').textContent = p.isMe ? `${myName()}（另一個分頁）` : nameOf(p);
+      const bb = bubbles[p.peer];
+      setBubble(g, bb && bb.until > Date.now() ? bb.text : null);
       g.style.transform = `translate(${x}px,${y}px)`;
       seen.add(p.peer);
     });
@@ -531,7 +561,7 @@ function renderOthers() {
     const s = document.createElement('span'); s.textContent = `${where} · ${cards} 張卡`;
     c.append(dot, b, s); box.appendChild(c);
   };
-  chip(myColor(), '你', byId(state.at).name, state.got.length);
+  chip(myColor(), `${myName()}（你）`, byId(state.at).name, state.got.length);
   list.forEach(p => chip(okColor(p.presence.c), p.isMe ? '你（另一個分頁）' : nameOf(p), byId(atOf(p)).name, Number(p.presence.cards) || 0));
 }
 async function resolveNames() {
@@ -547,10 +577,84 @@ async function joinIsland() {
   if (!window.claude?.use) return;
   [room, usr] = await Promise.all([claude.use('room'), claude.use('user')]);
   if (usr) { me = await usr.me(); drawMap(); drawSwatches(); }
+  document.getElementById('nick').placeholder = me?.name || '輸入你的名字';
   if (!room) return;
   room.onPeers(ch => { peersNow = ch.peers; renderOthers(); resolveNames(); }, () => { peersNow = []; renderOthers(); });
   share();
+  document.getElementById('chat').hidden = false;
+  room.on('chat', onChat, () => setChatOff('聊天目前無法使用'));
+  room.onConnection(ok => { connected = ok; document.getElementById('chatsend').disabled = !ok || !canTalk; });
 }
+
+// ---------- 名字 ----------
+const nickIn = document.getElementById('nick');
+nickIn.value = state.nick || '';
+nickIn.addEventListener('change', () => {
+  state.nick = cleanText(nickIn.value, 12); nickIn.value = state.nick;
+  save(); share(); drawMap(); renderOthers();
+});
+
+// ---------- 對話泡泡 ----------
+const bubbles = {};
+let myBubble = null;
+function setBubble(g, text) {
+  if (!g) return;
+  const old = g.querySelector('.bub'); if (old) old.remove();
+  if (!text) return;
+  const s = text.length > 16 ? text.slice(0, 15) + '…' : text;
+  const w = Math.max(56, s.length * 16 + 24);
+  const b = document.createElementNS(NS, 'g'); b.setAttribute('class', 'bub');
+  b.innerHTML = `<rect x="${-w / 2}" y="-84" width="${w}" height="32" rx="12"/><path d="M-6 -53 L0 -44 L6 -53Z"/><text y="-62" text-anchor="middle"></text>`;
+  b.querySelector('text').textContent = s;
+  g.appendChild(b);
+}
+
+// ---------- 聊天 ----------
+let connected = false, canTalk = true, lastSent = 0;
+const log = document.getElementById('log');
+function setChatOff(msg) {
+  canTalk = false;
+  document.getElementById('chatin').disabled = true;
+  document.getElementById('chatsend').disabled = true;
+  document.getElementById('chatnote').textContent = msg;
+}
+function onChat(m) {
+  const text = cleanText(m.data?.text, 120); if (!text) return;
+  const peer = peersNow.find(p => p.peer === m.peer);
+  const who = m.sameTab ? `${myName()}（你）` : peer ? nameOf(peer) : (cleanText(m.data?.nick, 12) || (m.by && names[m.by]) || (m.guest ? '訪客' : '島民'));
+  const col = m.sameTab ? myColor() : okColor(peer?.presence?.c || m.data?.c);
+  const empty = log.querySelector('.empty'); if (empty) empty.remove();
+  const row = document.createElement('p');
+  const tm = document.createElement('time'); tm.textContent = new Date().toTimeString().slice(0, 5);
+  const dot = document.createElement('i'); dot.style.background = col;
+  const b = document.createElement('b'); b.textContent = who;
+  row.append(tm, dot, b, document.createTextNode(text));
+  log.appendChild(row);
+  while (log.children.length > 60) log.firstChild.remove();
+  log.scrollTop = log.scrollHeight;
+  const until = Date.now() + 6000;
+  if (m.sameTab) { myBubble = { text, until }; setBubble(document.getElementById('player'), text); }
+  else {
+    bubbles[m.peer] = { text, until };
+    const g = [...(document.getElementById('others')?.children || [])].find(n => n.dataset.peer === m.peer);
+    setBubble(g, text);
+  }
+  setTimeout(() => {
+    if (m.sameTab) { if (myBubble && myBubble.until <= Date.now()) setBubble(document.getElementById('player'), null); }
+    else renderOthers();
+  }, 6100);
+}
+document.getElementById('chatform').addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = document.getElementById('chatin');
+  const text = cleanText(inp.value, 120);
+  if (!text || !room || !connected || !canTalk) return;
+  if (Date.now() - lastSent < 1000) return;
+  lastSent = Date.now();
+  room.emit('chat', { text, nick: state.nick || null, c: myColor() }).then(() => { inp.value = ''; }, err => {
+    if (err?.code === 'not_permitted') setChatOff('你的權限只能看聊天，需要「參與者」以上權限才能發言');
+  });
+});
 
 drawMap(); drawBag(); drawSwatches();
 joinIsland().catch(() => {});
