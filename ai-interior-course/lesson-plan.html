@@ -1,0 +1,306 @@
+<title>AI 室內設計一日班教案</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE work: a lesson plan an instructor keeps open while teaching
+   IDEA a printed day-plan from a design studio: a ruled timetable where each session folds open
+   PICTURE the day drawn to true time scale, 09:00 to 16:30, each unit a block you can click to open
+   COLOUR warm paper, ink, oak brown for times and the key unit; night is a dark walnut
+   TYPE Noto Serif TC for titles and times + Noto Sans TC for text
+   LAYOUT laptop: title and course facts across the top, day bar beneath, unit accordions below; phone: stacked, day bar scrolls */
+:root{color-scheme:light dark;--bg:light-dark(#f6f2ea,#1b1815);--card:light-dark(#fffdf8,#24201c);--ink:light-dark(#26221e,#efe8dd);--soft:light-dark(#5a524a,#bdb3a6);--line:light-dark(#ddd3c3,#3a332c);--oak:light-dark(#8a5f2f,#d9b27c);--oak2:light-dark(#d9bf98,#6b4c2c);--tint:light-dark(#ede5d8,#2b2620);--code:light-dark(#2a2521,#120f0d);--codeink:#efe8dd}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-family:"Noto Serif TC",Georgia,serif;font-size:clamp(26px,4.6vw,46px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px}
+h2{font-family:"Noto Serif TC",Georgia,serif;font-size:clamp(22px,3vw,28px);line-height:1.3;margin:0 0 6px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px}
+.lede{font-size:18px;color:var(--soft);max-width:44em}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;border-top:2px solid var(--ink);padding-top:12px}
+.facts dt{color:var(--soft);font-size:14px;padding-top:2px}
+.facts dd{margin:0}
+.facts a,.body a{color:var(--oak)}
+.take{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.take li{background:var(--tint);border-radius:999px;padding:4px 12px;font-size:14px}
+.core{margin-top:14px;font-weight:500}
+.day{margin-top:26px}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.dayhead p{margin:0;color:var(--soft);font-size:14px}
+.tools{display:flex;gap:8px}
+button{font:inherit;cursor:pointer}
+.btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;font-size:14px}
+.btn:hover{border-color:var(--oak)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--oak);outline-offset:2px}
+.barwrap{overflow-x:auto;padding-bottom:4px}
+.bar{display:flex;height:64px;min-width:640px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line)}
+.seg{border:0;border-right:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 6px;text-align:left;display:flex;flex-direction:column;justify-content:center;line-height:1.25;overflow:hidden}
+.seg:last-child{border-right:0}
+.seg b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg small{font-size:12px;color:var(--soft);white-space:nowrap}
+.seg.brk{background:var(--tint);cursor:default}
+.seg.hi{background:var(--oak2)}
+.seg:not(.brk):hover{background:var(--tint)}
+.seg.hi:hover{background:var(--oak2)}
+.ticks{display:flex;min-width:640px;justify-content:space-between;font-size:12px;color:var(--soft);padding-inline:2px;margin-top:4px;font-variant-numeric:tabular-nums}
+.units{display:grid;gap:10px}
+details.unit{background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+details.unit[open]{border-color:var(--oak)}
+details.unit.hi{border-color:var(--oak);border-width:2.5px}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 18px;align-items:center;padding:14px 18px}
+summary::-webkit-details-marker{display:none}
+.tm{font-family:"Noto Serif TC",Georgia,serif;font-size:22px;color:var(--oak);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
+.tm small{display:block;font-family:"Noto Sans TC",sans-serif;font-size:13px;color:var(--soft)}
+.nm{font-size:18px;font-weight:700;line-height:1.35}
+.nm span{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.out{font-size:13px;background:var(--tint);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.chev{width:12px;height:12px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .2s}
+details[open] .chev{transform:rotate(225deg);margin:4px 4px 0 0}
+.body{padding:2px 18px 18px;border-top:1px solid var(--line)}
+.body ol,.body ul{padding-left:22px;margin:10px 0}
+.body li{margin:4px 0}
+.gap{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14px;padding:0 18px}
+.gap::after{content:"";flex:1;border-top:1.5px dashed var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:500;border-bottom:1.5px solid var(--ink)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr{position:relative;background:var(--code);color:var(--codeink);border-radius:10px;margin:8px 0 14px}
+.pr pre{margin:0;padding:40px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 "Noto Sans TC",monospace}
+.pr button{position:absolute;top:8px;right:8px;border:0;border-radius:999px;background:var(--oak2);color:#26221e;font-size:13px;padding:3px 12px}
+.pr .lab{position:absolute;top:10px;left:14px;font-size:13px;color:#cbbfae}
+.note{background:var(--tint);border-radius:10px;padding:10px 14px;margin:10px 0}
+.sec{border-top:2px solid var(--ink);padding-top:16px;margin-top:34px}
+.sec>p.sub{color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 32px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.chk input{width:18px;height:18px;margin-top:4px;accent-color:var(--oak);flex:0 0 auto}
+@media(max-width:760px){.top,.two{grid-template-columns:minmax(0,1fr)}summary{grid-template-columns:auto minmax(0,1fr) auto}.out{grid-column:2;justify-self:start}.chev{grid-row:1;grid-column:3}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>AI 室內設計實作一日班教案</h1>
+    <p class="lede">學員用一天時間，以 AI 工具把 C-201 平面做成可旋轉的 3D 模型、空間透視圖和一份提案簡報。</p>
+    <ul class="take" aria-label="學員帶走的成果">
+     <li>1 個可 360 度旋轉的 C-201 網頁 3D 模型</li>
+     <li>1 張 3D 鳥瞰圖、2～3 張空間透視圖</li>
+     <li>1 份 8～10 頁的提案簡報，內含模型截圖與連結</li>
+    </ul>
+    <p class="core">核心觀念：AI 負責加速，設計師負責查核。尺寸、門窗位置都要對照原圖確認。</p>
+   </div>
+   <dl class="facts">
+    <dt>對象</dt><dd>有基本室內設計或製圖能力的學員，約 15～25 人</dd>
+    <dt>時數</dt><dd>6 小時（09:00–16:30，含午休 1 小時）</dd>
+    <dt>工具</dt><dd>可讀圖、生圖、寫程式的 AI 工具（不限廠牌），加上瀏覽器</dd>
+    <dt>案例</dt><dd>C-201 住宅：圖一尺寸表、圖二空間規劃表、10 項設計需求</dd>
+    <dt>範例模型</dt><dd><a href="https://claude.ai/artifact/Sdi2BNbsNzcvh3URYBYET2">C-201 住宅 3D 模型</a></dd>
+   </dl>
+  </div>
+
+  <div class="day">
+   <div class="dayhead">
+    <p>3D 模型單元放在上午，先把空間配置確定，下午的生圖和簡報都以這個模型為準。點時間軸可直接打開該單元。</p>
+    <div class="tools"><button class="btn" id="openAll" type="button">全部展開</button><button class="btn" id="closeAll" type="button">全部收合</button></div>
+   </div>
+   <div class="barwrap"><div class="bar" id="bar" role="list"></div><div class="ticks" id="ticks"></div></div>
+  </div>
+ </div>
+</header>
+
+<main class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>各單元教學流程</h2>
+  <div class="units" id="units"></div>
+
+  <section class="sec">
+   <h2>提示詞範本</h2>
+   <p class="sub">所有生圖都沿用 3D 模型的風格設定，整套圖才會像同一個案子。座標表與 3D 網頁的提示詞在單元 3 裡。</p>
+   <div id="prompts"></div>
+  </section>
+
+  <section class="sec">
+   <h2>講師課前準備與備案</h2>
+   <p>開課前至少用 C-201 把整天流程跑過一次，確認所選的 AI 工具能做到哪些步驟。</p>
+   <div class="two">
+    <div id="prep"></div>
+    <div class="scroll"><table>
+     <thead><tr><th>狀況</th><th>備案</th></tr></thead>
+     <tbody>
+      <tr><td>AI 產出的 HTML 打不開或是空白</td><td>請 AI 檢查「是否為單一檔案、Three.js 是否從 CDN 載入」；仍不行就改用範例檔做修改練習</td></tr>
+      <tr><td>AI 讀圖尺寸錯誤太多</td><td>講師發下已核對的座標表，學員從步驟 2 開始</td></tr>
+      <tr><td>無法匯出 .pptx</td><td>AI 產出逐頁文案，貼進母片</td></tr>
+      <tr><td>網路或額度出問題</td><td>發下預先做好的圖檔繼續練習</td></tr>
+     </tbody>
+    </table></div>
+   </div>
+  </section>
+
+  <section class="sec">
+   <h2>成果評量與 AI 查核清單</h2>
+   <p>發表時依下表評分，其中 3D 模型正確性佔 25%。</p>
+   <div class="two">
+    <div class="scroll"><table>
+     <thead><tr><th>項目</th><th>比重</th><th>評分重點</th></tr></thead>
+     <tbody>
+      <tr><td>3D 模型正確性</td><td class="n">25%</td><td>外框、柱位、門窗與圖一一致；隔間與圖二一致；可旋轉操作</td></tr>
+      <tr><td>平面配置與需求</td><td class="n">20%</td><td>10 項設計需求都有落實</td></tr>
+      <tr><td>生成圖品質</td><td class="n">20%</td><td>與模型一致、風格統一</td></tr>
+      <tr><td>簡報與表達</td><td class="n">20%</td><td>故事線清楚、視覺整潔、3 分鐘內講完</td></tr>
+      <tr><td>AI 使用紀錄</td><td class="n">15%</td><td>繳交提示詞紀錄，說明哪些地方經過人工修正</td></tr>
+     </tbody>
+    </table></div>
+    <div><h3 style="margin-top:8px">AI 查核清單（發表前自我檢查）</h3><div id="check"></div></div>
+   </div>
+  </section>
+ </div>
+</main>
+
+<script>
+{
+const STYLE = `風格：現代簡約；地板：淺橡木；牆面：暖白。
+家具以白、淺灰、淺木色為主，黑色點綴；浴室為淺灰石材。
+柔和自然光，寫實渲染。`;
+
+// 一日行程：start、end 以分鐘計（09:00 = 540）
+const DAY = [
+ {id:'u1',n:1,s:540,e:570,name:'開場與工具上手',focus:'AI 工具介面、提示詞結構、AI 的限制',out:'每人能正常使用',mins:30,
+  body:[{ol:['展示 C-201 範例模型，現場旋轉、切換俯視，讓學員知道今天要做出什麼。','說明提示詞四要素：角色、任務、條件、輸出格式。','說明 AI 的限制：從圖片讀尺寸容易錯、生圖比例不準。','學員登入所用的 AI 工具，上傳圖一、圖二確認可用。']}]},
+ {id:'u2',n:2,s:570,e:615,name:'案例說明與設計定位',focus:'讀懂圖一、圖二和 10 項需求，用 AI 整理設計概念',out:'設計說明（1 頁）',mins:45,
+  body:[{ol:['講師帶讀圖一：外框 1180 × 1090 cm、柱位、門窗表（W1～W4、DW1、DW2、D1、D2）、樓層高 350 cm。','帶讀圖二的 10 項需求與空間配置。','學員用 AI 整理設計概念與風格方向，產出 1 頁設計說明。']}]},
+ {brk:'休息',s:615,e:630},
+ {id:'u3',n:3,s:630,e:690,name:'3D 互動模型',focus:'平面轉座標表 → AI 寫網頁模型 → 查核修正',out:'可旋轉的 3D 模型',mins:60,hi:true,
+  body:[
+   {p:'學員在 60 分鐘內完成「平面 → 座標表 → 可旋轉模型 → 查核修正」一輪。模型統一使用渲染風格：現代簡約；地板：淺橡木；牆面：暖白。'},
+   {table:[['時間','步驟','講師','學員'],
+    ['10:30–10:40','示範成果','旋轉 C-201 範例模型，示範剖切、俯視、關家具','用自己的瀏覽器打開操作'],
+    ['10:40–10:55','步驟 1：平面轉座標表','說明原點設在西南角柱外緣、單位公尺','上傳圖一、圖二，請 AI 列出空間、牆、門窗座標'],
+    ['10:55–11:05','人工查核','指出常見錯誤','對照圖一尺寸核對外框、柱位、門窗表'],
+    ['11:05–11:20','步驟 2：生成 3D 網頁','提醒要求「單一 HTML 檔」','貼上提示詞，用瀏覽器打開產出的檔案'],
+    ['11:20–11:30','步驟 3：查核修正','巡堂協助','找出與圖二不符之處，只描述要改的地方請 AI 修正']]},
+   {note:'時間不夠時的做法：講師直接發下 C-201 範例模型的 HTML 檔，學員跳過步驟 1、2，改做「修改練習」：例如把女兒房書桌移到窗邊、練琴空間改成開放式。'},
+   {prompt:`請讀取附圖一（尺寸表）與圖二（空間規劃表），整理成座標表。
+單位：公尺。原點：西南角柱外緣，X 向東、Y 向北。
+1. 柱位：每根柱的左下角座標（0.8 × 0.8 m）
+2. 牆：中心線起點、終點、牆厚（RC 0.15、磚牆 0.12）
+3. 門窗：所在牆、開口起訖、窗台高、開口高（依門窗表）
+4. 空間：名稱與矩形範圍
+5. 家具：名稱、範圍、高度
+以表格列出，圖上沒標尺寸的部分請標註「估算」。我確認後再進行下一步。`,label:'步驟 1 提示詞：平面轉座標表'},
+   {prompt:`根據以上座標表，寫一個單一 HTML 檔案，用 Three.js 呈現 3D 室內模型：
+- 室內淨高 3.3 m，門窗依門窗表挖出開口，窗戶加半透明玻璃
+- 不要天花板，牆體可切換「剖切 1.2 m」與「全高」
+- 渲染風格：現代簡約；地板：淺橡木（有木地板紋理）；牆面：暖白
+- 浴室地坪用淺灰石材，家具以白、淺灰、淺木色為主，黑色點綴
+- 家具做出真實造型，不要用方塊：沙發有座墊、靠墊、扶手、椅腳；床有床頭板、枕頭、被子；
+  餐椅有椅背與細腳；廚具有水槽、爐台、排油煙機、吊櫃；衛浴有馬桶、浴櫃、鏡子
+- 柔和日光與陰影，寫實色調
+- 每個空間標示名稱與面積
+- 使用 OrbitControls，滑鼠拖曳旋轉、滾輪縮放
+- 加上「透視」「俯視」「重設視角」「家具開關」按鈕
+- Three.js 從 CDN 載入，打開檔案就能直接使用`,label:'步驟 2 提示詞：生成 3D 網頁'},
+   {h:'步驟 3 修正提示詞範例'},
+   {ul:['「公共衛浴的門往東移 30 cm，其他不變。」','「女兒房的單人床改靠北牆，書桌移到 W4 窗邊。」','「把客廳地板改成深胡桃木，其他空間保持淺橡木。」']}]},
+ {id:'u4',n:4,s:690,e:720,name:'3D 鳥瞰圖',focus:'以模型俯視截圖和平面圖為參考生圖',out:'1 張鳥瞰圖',mins:30,
+  body:[{ol:['從 3D 模型切到俯視或斜俯視，截圖。','把截圖和圖二一起上傳，請 AI 依此生成寫實鳥瞰圖。模型截圖能讓 AI 保持隔間位置。','對照模型檢查門窗、柱位是否一致，只重新生成錯誤的局部。']}]},
+ {brk:'午休',s:720,e:780},
+ {id:'u5',n:5,s:780,e:840,name:'空間透視圖',focus:'在模型中找好視角，截圖後用 AI 轉成寫實透視圖',out:'2～3 張透視圖',mins:60,
+  body:[{ol:['在模型中拉高到全高牆、關掉空間名稱，旋轉到想要的角度截圖（例如從玄關看客廳）。','請 AI 以截圖為構圖，加上風格、材質、光線，產出寫實透視圖。','用同一段「風格設定提示詞」產出 2～3 張，保持一致。']}]},
+ {brk:'休息',s:840,e:850},
+ {id:'u6',n:6,s:850,e:910,name:'提案簡報',focus:'AI 產出大綱與文案，放入模型截圖、連結與生成圖',out:'8～10 頁簡報',mins:60,
+  body:[{ol:['AI 產出簡報大綱，學員確認後再產出逐頁文案。','匯出 PPT 或貼入講師提供的母片。','「平面配置」頁放模型俯視截圖，並附模型連結的 QR Code，讓業主用手機自己旋轉看。']}]},
+ {id:'u7',n:7,s:910,e:970,name:'成果發表',focus:'每人 3 分鐘，先旋轉模型介紹配置，再講設計',out:'完成作品',mins:60,
+  body:[{p:'每人 3 分鐘：先旋轉 3D 模型走一遍動線（1 分鐘），再用簡報講設計（2 分鐘）。人數超過 20 人改為分組發表。'}]},
+ {id:'u8',n:8,s:970,e:990,name:'總結',focus:'AI 查核清單、後續如何接到 SketchUp',out:'課後講義',mins:20,
+  body:[{p:'複習 AI 查核清單，說明模型的限制（家具是方塊、未含大樑），以及後續如何在 SketchUp 中精修。'}]},
+];
+const PROMPTS = [
+ ['風格設定（每段生圖提示詞都貼上）', STYLE],
+ ['設計說明', `你是室內設計師。請依附圖二的 10 項設計需求，
+為 C-201 住宅寫一頁設計說明：設計概念（50 字內）、
+風格定位、各空間重點（每項 1 句）、材質與色彩計畫。`],
+ ['3D 鳥瞰圖', `參考附圖（3D 模型俯視截圖 + 平面圖），生成整層 3D 等角鳥瞰圖（去除天花板）。
+保持所有隔間、柱位、門窗位置與截圖一致，不新增或刪除牆體。
+[貼上風格設定]`],
+ ['空間透視圖', `以附圖（3D 模型截圖）為構圖，生成客廳人視角寫實透視圖。
+保持牆、柱、門窗、家具位置與截圖一致。
+客廳東側為 DW1 落地門窗（寬 3.2 m），淨高 3.3 m。
+沙發：淺灰布面 L 型；電視牆：白色櫃體配淺木。
+[貼上風格設定]`],
+ ['簡報大綱', `你是室內設計師。請依以下設計說明，規劃 9 頁提案簡報大綱：
+封面、業主需求、設計概念與風格、平面配置（附 3D 模型 QR Code）、
+3D 鳥瞰圖、空間透視圖（2～3 頁）、材質與色彩計畫、結語。
+每頁列出標題、重點文字（30 字內）與建議放置的圖面。
+[貼上設計說明]`],
+];
+const PREP = ['測試 AI 工具：能否讀圖、產出可執行的 HTML、生圖、匯出 .pptx','確認學員帳號的方案與使用額度，設定每人生圖次數上限','準備圖一、圖二檔案（PNG 與 PDF）','開放 C-201 範例模型的分享權限，製作 QR Code','準備範例模型的 HTML 檔，作為學員跑不出模型時的備用檔','準備簡報母片與提示詞講義','確認教室網路可連到 cdn.jsdelivr.net（3D 模型需要）'];
+const CHECK = ['外框 11.8 × 10.9 m、9 根柱位置正確','門窗寬度、窗台高與門窗表相符（例如 DW1 寬 3.2 m、高 2.3 m）','大門 D1 在南側，進門是玄關與鞋櫃','每個空間都有門可以進出，沒有被牆封死的房間','生成圖沒有多出或少掉的牆、柱、窗','整套圖都是現代簡約、淺橡木地板、暖白牆面'];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const promptBox = (label, text) => `<div class="pr"><span class="lab">${esc(label)}</span><button type="button" class="copy">複製</button><pre>${esc(text)}</pre></div>`;
+function block(b) {
+  if (b.p) return `<p>${esc(b.p)}</p>`;
+  if (b.h) return `<h3>${esc(b.h)}</h3>`;
+  if (b.note) return `<p class="note">${esc(b.note)}</p>`;
+  if (b.ol) return `<ol>${b.ol.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
+  if (b.ul) return `<ul>${b.ul.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  if (b.prompt) return promptBox(b.label, b.prompt);
+  if (b.table) { const [h, ...rows] = b.table; return `<div class="scroll"><table><thead><tr>${h.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i ? '' : ' class="n"'}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
+  return '';
+}
+
+// 時間軸
+const T0 = 540, T1 = 990;
+document.getElementById('bar').innerHTML = DAY.map(d => {
+  const w = ((d.e - d.s) / (T1 - T0) * 100).toFixed(2);
+  if (d.brk) return `<div class="seg brk" role="listitem" style="flex:0 0 ${w}%" title="${esc(d.brk)} ${hm(d.s)}–${hm(d.e)}"><small>${esc(d.brk)}</small></div>`;
+  return `<button type="button" class="seg${d.hi ? ' hi' : ''}" role="listitem" data-id="${d.id}" style="flex:0 0 ${w}%" title="${esc(d.n + '. ' + d.name)}"><b>${d.n}. ${esc(d.name)}</b><small>${hm(d.s)}</small></button>`;
+}).join('');
+document.getElementById('ticks').innerHTML = [540, 600, 660, 720, 780, 840, 900, 960, 990].map(m => `<span>${hm(m)}</span>`).join('');
+
+// 單元下拉選單
+document.getElementById('units').innerHTML = DAY.map(d => d.brk
+  ? `<div class="gap">${hm(d.s)}–${hm(d.e)}　${esc(d.brk)}</div>`
+  : `<details class="unit${d.hi ? ' hi' : ''}" id="${d.id}"${d.hi ? ' open' : ''}>
+      <summary><span class="tm">${hm(d.s)}<small>${d.mins} 分鐘</small></span><span class="nm">${d.n}. ${esc(d.name)}<span>${esc(d.focus)}</span></span><span class="out">產出：${esc(d.out)}</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="body">${d.body.map(block).join('')}</div>
+    </details>`).join('');
+
+document.getElementById('prompts').innerHTML = PROMPTS.map(([l, t]) => promptBox(l, t)).join('');
+const chk = (pre, list) => list.map((t, i) => `<label class="chk"><input type="checkbox" id="${pre}${i}"><span>${esc(t)}</span></label>`).join('');
+document.getElementById('prep').innerHTML = chk('prep', PREP);
+document.getElementById('check').innerHTML = chk('chk', CHECK);
+
+// 勾選狀態只存在這位使用者的瀏覽器
+const KEY = 'lesson-plan-checks';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+document.querySelectorAll('.chk input').forEach(i => { i.checked = !!saved[i.id]; i.addEventListener('change', () => { saved[i.id] = i.checked; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }); });
+
+document.getElementById('bar').addEventListener('click', e => {
+  const b = e.target.closest('button.seg'); if (!b) return;
+  const d = document.getElementById(b.dataset.id);
+  d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
+document.getElementById('openAll').addEventListener('click', () => document.querySelectorAll('details.unit').forEach(d => d.open = true));
+document.getElementById('closeAll').addEventListener('click', () => document.querySelectorAll('details.unit').forEach(d => d.open = false));
+document.addEventListener('click', e => {
+  const b = e.target.closest('.copy'); if (!b) return;
+  const pre = b.parentElement.querySelector('pre');
+  const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = '已選取，請按複製'; };
+  try { navigator.clipboard.writeText(pre.textContent).then(() => { b.textContent = '已複製'; setTimeout(() => b.textContent = '複製', 1600); }, sel); } catch (err) { sel(); }
+});
+}
+</script>
