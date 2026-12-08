@@ -37,7 +37,7 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(pathToFileURL(html).href);
-  await page.waitForFunction(() => window.roomViews?.ready || document.getElementById('status')?.textContent, null, { timeout: 60000 });
+  await page.waitForFunction(() => window.roomViews?.ready || document.getElementById('status')?.textContent.startsWith('模型未能載入'), null, { timeout: 120000 });
   const names = await page.evaluate(() => window.roomViews?.names);
   if (!names) throw new Error('網頁未能載入三維模型：' + (await page.textContent('#status')) + ' ' + errors.join(' '));
   const safe = (s) => s.replace(/[\\/:*?"<>|\s]+/g, '_');
