@@ -1,5 +1,6 @@
 """將公尺制場景輸出為互動網頁與 SketchUp 原生檔。"""
 import argparse
+import base64
 import html
 import json
 import math
@@ -39,7 +40,7 @@ def eye_views(spec, rooms):
         views.append({'n': name, 'eye': [round(ex, 3), round(ey, 3), EYE_HEIGHT], 'target': [round(tx, 3), round(ty, 3), LOOK_HEIGHT]})
     return views
 
-def export(spec, prefix):
+def export(spec, prefix, three=None):
     objects, rooms = spec['objects'], spec['rooms']
     assert objects and rooms, '缺少物件或空間'
     row_data = []
@@ -74,6 +75,10 @@ def export(spec, prefix):
     template=(Path(__file__).resolve().parents[1]/'assets/viewer.html').read_text()
     replacements={'TITLE':html.escape(spec['title']),'STYLE':html.escape(spec['style']),'NOTE':html.escape(spec['note']),'OBJECTS':encode(objects),'ROOMS':encode(row_data),'VIEWS':encode(views)}
     output=re.sub(r'__(TITLE|STYLE|NOTE|OBJECTS|ROOMS|VIEWS)__',lambda m:replacements[m[1]],template)
+    if three:  # 將 Three.js 內嵌為 data URL，網頁離線也能開
+        data=lambda f:'data:text/javascript;base64,'+base64.b64encode((Path(three)/f).read_bytes()).decode()
+        imports={'three':data('build/three.module.js'),'three/addons/controls/OrbitControls.js':data('examples/jsm/controls/OrbitControls.js')}
+        output=re.sub(r'<script type="importmap">.*?</script>',lambda m:'<script type="importmap">'+json.dumps({'imports':imports})+'</script>',output,flags=re.S)
     prefix.parent.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=prefix.parent) as tmp:
         skp=Path(tmp)/'model.skp';model.save(str(skp))
@@ -84,4 +89,5 @@ def export(spec, prefix):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('scene',type=Path);p.add_argument('prefix',type=Path)
-    args=p.parse_args();export(json.loads(args.scene.read_text(encoding='utf-8')),args.prefix)
+    p.add_argument('--three',type=Path,help='本機 three@0.160.1 套件目錄；提供時內嵌 Three.js，網頁可離線開啟')
+    args=p.parse_args();export(json.loads(args.scene.read_text(encoding='utf-8')),args.prefix,args.three)
