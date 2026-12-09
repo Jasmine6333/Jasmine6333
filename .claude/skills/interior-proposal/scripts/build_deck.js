@@ -64,8 +64,13 @@ async function applyTheme(file) {
   let xml = await zip.file(part).async('string');
   xml = xml.replace(/<a:clrScheme\b[\s\S]*?<\/a:clrScheme>/, () => scheme).replace(/(<a:(?:theme|fontScheme)\b[^>]*?\bname=")[^"]*"/g, (_, h) => `${h}${name}"`);
   zip.file(part, xml);
-  for (const n of Object.keys(zip.files).filter(n => zip.files[n].dir)) zip.remove(n); // 資料夾項目會讓雲端開檔失敗
-  fs.writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+  // 重新打包、只放檔案不放資料夾項目（資料夾項目會讓雲端開檔失敗；JSZip 的 remove(資料夾) 會連內容一起刪，不能用）
+  const out = new JSZip();
+  for (const [n, f] of Object.entries(zip.files)) if (!f.dir) out.file(n, await f.async('nodebuffer'), { createFolders: false });
+  fs.writeFileSync(file, await out.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+  const check = await JSZip.loadAsync(fs.readFileSync(file));
+  const n = Object.keys(check.files).filter(k => /^ppt\/slides\/slide\d+\.xml$/.test(k)).length;
+  if (!n) throw new Error('輸出的 pptx 沒有投影片，打包失敗');
 }
 
 (async () => {
@@ -109,7 +114,8 @@ async function applyTheme(file) {
   const cover = pick(D.coverImage, 1);
   s.addImage({ data: await img(imgPath(cover), 6.3, 5.625), x: 0, y: 0, w: 6.3, h: 5.625, altText: roomOf(cover) + '透視圖', objectName: 'cover-image' });
   s.addText(TITLE, { x: 6.8, y: 1.4, w: 2.9, h: 0.5, fontSize: 13, color: C.accent2, margin: 0, isTextBox: true, fit: 'shrink' });
-  s.addText(D.concept || ST.name || '', { x: 6.8, y: 1.95, w: 3.0, h: 0.8, fontSize: 30, bold: true, color: C.text1, margin: 0, isTextBox: true, fit: 'shrink' });
+  const cpt = D.concept || ST.name || '';
+  s.addText(cpt, { x: 6.8, y: 1.95, w: 3.0, h: 0.8, fontSize: cpt.length <= 6 ? 30 : cpt.length <= 8 ? 24 : 20, bold: true, color: C.text1, margin: 0, isTextBox: true, fit: 'shrink' });
   s.addText(D.subtitle || ST.name || '', { x: 6.8, y: 2.8, w: 2.9, h: 0.35, fontSize: 15, color: C.text2, margin: 0, isTextBox: true });
   s.addShape(pres.shapes.OVAL, { x: 6.8, y: 4.62, w: 0.16, h: 0.16, fill: { color: C.accent1 }, line: { type: 'none' }, objectName: 'dot' });
   s.addText(`${META.date || ''}　設計提案`, { x: 7.05, y: 4.55, w: 2.6, h: 0.3, fontSize: 11, color: C.text2, margin: 0, isTextBox: true });
@@ -137,7 +143,7 @@ async function applyTheme(file) {
   s.addText('設計概念', { placeholder: 'title' });
   const cimg = pick(D.conceptImage, 4);
   s.addImage({ data: await img(imgPath(cimg), 5.2, 5.625), x: 4.8, y: 0, w: 5.2, h: 5.625, altText: roomOf(cimg) + '透視圖', objectName: 'concept-image' });
-  s.addText(D.concept || '', { x: 0.55, y: 1.9, w: 3.9, h: 0.75, fontSize: 30, bold: true, color: C.accent2, margin: 0, isTextBox: true, fit: 'shrink' });
+  s.addText(D.concept || '', { x: 0.55, y: 1.9, w: 3.9, h: 0.75, fontSize: (D.concept || '').length <= 8 ? 30 : 24, bold: true, color: C.accent2, margin: 0, isTextBox: true, fit: 'shrink' });
   s.addText(D.conceptText || '', { x: 0.55, y: 2.8, w: 3.7, h: 1.0, fontSize: 15, color: C.text1, margin: 0, isTextBox: true, lineSpacingMultiple: 1.3 });
   note(s, D.conceptNotes);
 

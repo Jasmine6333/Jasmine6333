@@ -1,0 +1,1826 @@
+{
+ "meta": {
+  "id": "侘寂住宅",
+  "title": "侘寂住宅",
+  "date": "2026.12",
+  "designer": "室內設計提案",
+  "modelUrl": "https://claude.ai/artifact/6pdNTPJ6JkoErs54WQ8upU",
+  "brief": "兩房兩衛＋書房。業主需求：兩房、要書房、多收納、養貓。"
+ },
+ "style": {
+  "name": "侘寂．清水模 × 白橡木 × 灰藍",
+  "keywords": [
+   "侘寂",
+   "清水模語彙",
+   "白橡木地板",
+   "灰藍點綴",
+   "與貓同居"
+  ],
+  "wall": "#d8d5cf",
+  "floor": {
+   "h": 36,
+   "s": 26,
+   "l": 72,
+   "plank": 0.19
+  },
+  "wood": "#d9c6a4",
+  "white": "#efede8",
+  "fabric": "#c4c0b8",
+  "fabricLight": "#dcd8d0",
+  "rug": "#cfcac1",
+  "accent": "#7d93a6",
+  "stone": "#c6c4bf",
+  "counter": "#d4d2cd",
+  "metal": "#2a2a2a",
+  "background": "#e3e1dd",
+  "exposure": 0.85,
+  "renderStyle": "wabi-sabi minimalism inspired by Tadao Ando's fair-faced concrete architecture: smooth exposed concrete walls in soft warm grey with faint form-tie holes, pale white oak plank floor, white oak cabinetry with handleless flat doors, low-saturation natural linen and stone, muted grey-blue (#7d93a6) accents on cushions and headboard panel, very sparse decor, calm serene atmosphere",
+  "lighting": "soft late-afternoon natural daylight entering through the windows, gentle long shadows on the concrete walls, warm 3000K hidden accent lights switched on, quiet contemplative mood",
+  "deck": {
+   "font": "Microsoft JhengHei",
+   "colors": {
+    "dk1": "2F2E2C",
+    "lt1": "F4F2EE",
+    "dk2": "6B6863",
+    "lt2": "E6E3DD",
+    "accent1": "D9C7A8",
+    "accent2": "5F7387",
+    "accent3": "7D93A6",
+    "accent4": "ECE9E3",
+    "accent5": "B9B6B0",
+    "accent6": "E4D5BA",
+    "hlink": "5F7387",
+    "folHlink": "6B6863"
+   }
+  }
+ },
+ "building": {
+  "extent": [
+   0,
+   11.84,
+   0,
+   9.04
+  ],
+  "height": 2.8,
+  "cut": 1.2,
+  "columnSize": 0.5,
+  "slab": [
+   [
+    0.36,
+    11.42,
+    5.15,
+    9.04
+   ],
+   [
+    0,
+    7.66,
+    1.24,
+    5.25
+   ],
+   [
+    2.66,
+    4.46,
+    0,
+    1.4
+   ],
+   [
+    7.54,
+    11.74,
+    0.93,
+    2.86
+   ],
+   [
+    7.54,
+    10.58,
+    2.78,
+    5.8
+   ]
+  ],
+  "note": "圖面無尺寸標註；以神桌 W153×D80 為比例尺（1 m ≈ 121.5 px）換算，全部為估算。淨高假設 2.8 m。"
+ },
+ "columns": [
+  [
+   0,
+   1.24,
+   0.47,
+   0.76
+  ],
+  [
+   7.54,
+   0.93,
+   0.76,
+   0.74
+  ],
+  [
+   11.27,
+   0.93,
+   0.47,
+   0.74
+  ]
+ ],
+ "shafts": [
+  [
+   5.38,
+   6.1,
+   6.2,
+   6.67
+  ],
+  [
+   7.05,
+   7.88,
+   8.49,
+   8.89
+  ]
+ ],
+ "balconies": [
+  {
+   "rect": [
+    10.52,
+    11.87,
+    2.78,
+    5.77
+   ],
+   "open": "WS"
+  }
+ ],
+ "openingTypes": {
+  "WM": {
+   "sill": 0.9,
+   "h": 1.5,
+   "glass": true,
+   "panels": 2
+  },
+  "WL": {
+   "sill": 0.45,
+   "h": 2.0,
+   "glass": true,
+   "panels": 3
+  },
+  "WB": {
+   "sill": 0.9,
+   "h": 1.5,
+   "glass": true,
+   "panels": 2
+  },
+  "WC": {
+   "sill": 0.9,
+   "h": 1.4,
+   "glass": true,
+   "panels": 2
+  },
+  "WK": {
+   "sill": 1.1,
+   "h": 1.0,
+   "glass": true,
+   "panels": 1
+  },
+  "D1": {
+   "sill": 0,
+   "h": 2.1
+  },
+  "DB": {
+   "sill": 0.1,
+   "h": 2.1,
+   "glass": true,
+   "panels": 1
+  },
+  "d": {
+   "sill": 0,
+   "h": 2.1
+  }
+ },
+ "walls": [
+  {
+   "id": "EW-N",
+   "a": [
+    0.36,
+    8.95
+   ],
+   "b": [
+    11.42,
+    8.95
+   ],
+   "t": 0.15
+  },
+  {
+   "id": "EW-主臥西",
+   "a": [
+    0.44,
+    5.21
+   ],
+   "b": [
+    0.44,
+    8.95
+   ],
+   "t": 0.15,
+   "ops": [
+    [
+     "WM",
+     5.93,
+     8.28
+    ]
+   ]
+  },
+  {
+   "id": "EW-客廳西",
+   "a": [
+    0.07,
+    1.24
+   ],
+   "b": [
+    0.07,
+    5.21
+   ],
+   "t": 0.15,
+   "ops": [
+    [
+     "WL",
+     2.0,
+     4.41
+    ]
+   ]
+  },
+  {
+   "id": "EW-客廳南",
+   "a": [
+    0.07,
+    1.32
+   ],
+   "b": [
+    2.75,
+    1.32
+   ],
+   "t": 0.15
+  },
+  {
+   "id": "EW-玄關西",
+   "a": [
+    2.75,
+    0.09
+   ],
+   "b": [
+    2.75,
+    1.32
+   ],
+   "t": 0.15
+  },
+  {
+   "id": "EW-玄關南",
+   "a": [
+    2.68,
+    0.09
+   ],
+   "b": [
+    4.45,
+    0.09
+   ],
+   "t": 0.15,
+   "ops": [
+    [
+     "D1",
+     2.8,
+     3.78
+    ]
+   ]
+  },
+  {
+   "id": "EW-玄關東",
+   "a": [
+    4.38,
+    0.09
+   ],
+   "b": [
+    4.38,
+    1.32
+   ],
+   "t": 0.15
+  },
+  {
+   "id": "EW-餐廳南",
+   "a": [
+    4.38,
+    1.32
+   ],
+   "b": [
+    7.6,
+    1.32
+   ],
+   "t": 0.15
+  },
+  {
+   "id": "EW-廚房南",
+   "a": [
+    7.54,
+    1.0
+   ],
+   "b": [
+    11.74,
+    1.0
+   ],
+   "t": 0.15
+  },
+  {
+   "id": "EW-廚房東",
+   "a": [
+    11.6,
+    1.0
+   ],
+   "b": [
+    11.6,
+    2.78
+   ],
+   "t": 0.15,
+   "ops": [
+    [
+     "WK",
+     1.9,
+     2.56
+    ]
+   ]
+  },
+  {
+   "id": "EW-次臥東",
+   "a": [
+    11.34,
+    5.7
+   ],
+   "b": [
+    11.34,
+    8.95
+   ],
+   "t": 0.15,
+   "ops": [
+    [
+     "WB",
+     6.63,
+     8.07
+    ]
+   ]
+  },
+  {
+   "id": "IW-主臥南",
+   "a": [
+    0.07,
+    5.21
+   ],
+   "b": [
+    6.16,
+    5.21
+   ],
+   "t": 0.12,
+   "ext": 0.06
+  },
+  {
+   "id": "IW-主臥/主浴",
+   "a": [
+    4.49,
+    6.2
+   ],
+   "b": [
+    4.49,
+    8.95
+   ],
+   "t": 0.12,
+   "ext": 0.06
+  },
+  {
+   "id": "IW-主浴南",
+   "a": [
+    4.49,
+    6.2
+   ],
+   "b": [
+    6.16,
+    6.2
+   ],
+   "t": 0.12,
+   "ops": [
+    [
+     "d",
+     4.56,
+     5.26
+    ]
+   ],
+   "ext": 0.06
+  },
+  {
+   "id": "IW-主浴/客浴",
+   "a": [
+    6.16,
+    5.21
+   ],
+   "b": [
+    6.16,
+    8.95
+   ],
+   "t": 0.12,
+   "ops": [
+    [
+     "d",
+     5.3,
+     6.1
+    ]
+   ],
+   "ext": 0.06
+  },
+  {
+   "id": "IW-客浴南",
+   "a": [
+    6.16,
+    6.76
+   ],
+   "b": [
+    7.94,
+    6.76
+   ],
+   "t": 0.12,
+   "ops": [
+    [
+     "d",
+     7.12,
+     7.81
+    ]
+   ],
+   "ext": 0.06
+  },
+  {
+   "id": "IW-次臥西",
+   "a": [
+    7.94,
+    5.77
+   ],
+   "b": [
+    7.94,
+    8.95
+   ],
+   "t": 0.12,
+   "ops": [
+    [
+     "d",
+     5.86,
+     6.7
+    ]
+   ],
+   "ext": 0.06
+  },
+  {
+   "id": "IW-次臥南",
+   "a": [
+    7.6,
+    5.77
+   ],
+   "b": [
+    11.34,
+    5.77
+   ],
+   "t": 0.12,
+   "ext": 0.06
+  },
+  {
+   "id": "IW-書房西",
+   "a": [
+    7.6,
+    2.78
+   ],
+   "b": [
+    7.6,
+    5.77
+   ],
+   "t": 0.12,
+   "ops": [
+    [
+     "d",
+     4.85,
+     5.65
+    ]
+   ],
+   "ext": 0.06
+  },
+  {
+   "id": "IW-廚房西",
+   "a": [
+    7.6,
+    1.0
+   ],
+   "b": [
+    7.6,
+    2.78
+   ],
+   "t": 0.12,
+   "ops": [
+    [
+     "d",
+     1.83,
+     2.65
+    ]
+   ],
+   "ext": 0.06
+  },
+  {
+   "id": "IW-廚房北",
+   "a": [
+    7.6,
+    2.78
+   ],
+   "b": [
+    11.84,
+    2.78
+   ],
+   "t": 0.12,
+   "ops": [
+    [
+     "DB",
+     10.81,
+     11.55
+    ]
+   ],
+   "ext": 0.06
+  },
+  {
+   "id": "IW-書房東",
+   "a": [
+    10.52,
+    2.78
+   ],
+   "b": [
+    10.52,
+    5.77
+   ],
+   "t": 0.12,
+   "ops": [
+    [
+     "WC",
+     3.59,
+     5.03
+    ]
+   ],
+   "ext": 0.06
+  }
+ ],
+ "floors": {
+  "main": [
+   [
+    0.44,
+    11.34,
+    5.21,
+    8.95
+   ],
+   [
+    0.07,
+    7.6,
+    1.32,
+    5.21
+   ],
+   [
+    7.6,
+    10.52,
+    2.78,
+    5.21
+   ],
+   [
+    7.6,
+    11.6,
+    1.0,
+    2.78
+   ],
+   [
+    2.75,
+    4.38,
+    0.09,
+    1.32
+   ]
+  ],
+  "stone": [
+   [
+    4.49,
+    6.16,
+    6.2,
+    8.95
+   ],
+   [
+    6.16,
+    7.94,
+    6.76,
+    8.95
+   ],
+   [
+    7.6,
+    11.6,
+    1.0,
+    2.78
+   ]
+  ]
+ },
+ "rooms": [
+  {
+   "name": "主臥",
+   "rects": [
+    [
+     0.44,
+     4.49,
+     5.21,
+     8.95
+    ],
+    [
+     4.49,
+     6.16,
+     5.21,
+     6.2
+    ]
+   ],
+   "tagAt": [
+    2.5,
+    6.3
+   ],
+   "at": [
+    2.5,
+    6.3
+   ]
+  },
+  {
+   "name": "主浴",
+   "rects": [
+    [
+     4.49,
+     6.16,
+     6.2,
+     8.95
+    ]
+   ],
+   "tagAt": [
+    5.0,
+    7.0
+   ]
+  },
+  {
+   "name": "客浴",
+   "rects": [
+    [
+     6.16,
+     7.94,
+     6.76,
+     8.95
+    ]
+   ],
+   "tagAt": [
+    7.2,
+    7.3
+   ]
+  },
+  {
+   "name": "次臥",
+   "rects": [
+    [
+     7.94,
+     11.34,
+     5.77,
+     8.95
+    ]
+   ],
+   "tagAt": [
+    9.8,
+    6.25
+   ]
+  },
+  {
+   "name": "走道",
+   "rects": [
+    [
+     6.16,
+     7.6,
+     5.21,
+     6.76
+    ],
+    [
+     7.6,
+     7.94,
+     5.77,
+     6.76
+    ]
+   ],
+   "tagAt": [
+    6.9,
+    5.9
+   ]
+  },
+  {
+   "name": "書房",
+   "rects": [
+    [
+     7.6,
+     10.52,
+     2.78,
+     5.77
+    ]
+   ],
+   "tagAt": [
+    8.9,
+    4.4
+   ]
+  },
+  {
+   "name": "客廳",
+   "rects": [
+    [
+     0.07,
+     3.9,
+     1.32,
+     5.21
+    ]
+   ],
+   "tagAt": [
+    2.6,
+    3.8
+   ],
+   "at": [
+    2.6,
+    3.8
+   ]
+  },
+  {
+   "name": "餐廳",
+   "rects": [
+    [
+     3.9,
+     7.6,
+     1.32,
+     5.21
+    ]
+   ],
+   "tagAt": [
+    5.3,
+    3.6
+   ],
+   "at": [
+    5.3,
+    3.6
+   ]
+  },
+  {
+   "name": "玄關",
+   "rects": [
+    [
+     2.75,
+     4.38,
+     0.09,
+     1.32
+    ]
+   ],
+   "tagAt": [
+    3.35,
+    0.7
+   ]
+  },
+  {
+   "name": "廚房",
+   "rects": [
+    [
+     7.6,
+     11.6,
+     1.0,
+     2.78
+    ]
+   ],
+   "tagAt": [
+    9.3,
+    2.3
+   ]
+  },
+  {
+   "name": "工作陽台",
+   "rects": [
+    [
+     10.52,
+     11.87,
+     2.78,
+     5.77
+    ]
+   ],
+   "tag": true,
+   "tagAt": [
+    11.2,
+    4.2
+   ]
+  }
+ ],
+ "furniture": [
+  {
+   "type": "shoeCab",
+   "rect": [
+    3.96,
+    4.32,
+    0.17,
+    1.3
+   ],
+   "face": "W",
+   "label": "玄關到頂鞋櫃",
+   "opt": {
+    "h": 2.6
+   }
+  },
+  {
+   "type": "rug",
+   "rect": [
+    0.95,
+    2.55,
+    2.55,
+    4.05
+   ],
+   "face": "S"
+  },
+  {
+   "type": "tvWall",
+   "rect": [
+    0.7,
+    2.83,
+    4.82,
+    5.15
+   ],
+   "face": "S",
+   "label": "電視牆＋矮櫃"
+  },
+  {
+   "type": "sofa",
+   "rect": [
+    0.75,
+    2.77,
+    1.42,
+    2.32
+   ],
+   "face": "N",
+   "label": "三人沙發（貓抓布）",
+   "opt": {
+    "pillows": true
+   }
+  },
+  {
+   "type": "coffeeTable",
+   "rect": [
+    1.3,
+    2.2,
+    2.95,
+    3.5
+   ],
+   "face": "S"
+  },
+  {
+   "type": "box",
+   "rect": [
+    0.15,
+    0.66,
+    1.42,
+    4.8
+   ],
+   "face": "E",
+   "label": "臥榻（下方抽屜收納）",
+   "opt": {
+    "h": 0.42,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "box",
+   "rect": [
+    0.19,
+    0.62,
+    1.46,
+    4.76
+   ],
+   "face": "E",
+   "label": "臥榻坐墊",
+   "opt": {
+    "y": 0.42,
+    "h": 0.07,
+    "mat": "accent"
+   }
+  },
+  {
+   "type": "box",
+   "rect": [
+    0.15,
+    0.45,
+    2.4,
+    2.8
+   ],
+   "face": "E",
+   "label": "貓跳板1",
+   "opt": {
+    "y": 1.0,
+    "h": 0.04,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "box",
+   "rect": [
+    0.15,
+    0.45,
+    3.1,
+    3.5
+   ],
+   "face": "E",
+   "label": "貓跳板2",
+   "opt": {
+    "y": 1.4,
+    "h": 0.04,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "box",
+   "rect": [
+    0.15,
+    0.45,
+    3.8,
+    4.2
+   ],
+   "face": "E",
+   "label": "貓跳板3",
+   "opt": {
+    "y": 1.8,
+    "h": 0.04,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "box",
+   "rect": [
+    0.15,
+    1.1,
+    4.62,
+    4.8
+   ],
+   "face": "S",
+   "label": "貓走道",
+   "opt": {
+    "y": 2.2,
+    "h": 0.04,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "floorLamp",
+   "rect": [
+    0.7,
+    0.98,
+    4.45,
+    4.72
+   ],
+   "face": "S"
+  },
+  {
+   "type": "tallCab",
+   "rect": [
+    2.83,
+    5.16,
+    4.58,
+    5.15
+   ],
+   "face": "S",
+   "label": "收納餐櫃（含貓砂櫃）",
+   "opt": {
+    "h": 2.4,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "fridge",
+   "rect": [
+    5.2,
+    5.9,
+    4.5,
+    5.15
+   ],
+   "face": "S",
+   "label": "冰箱"
+  },
+  {
+   "type": "box",
+   "rect": [
+    5.16,
+    5.94,
+    4.58,
+    5.15
+   ],
+   "face": "S",
+   "label": "冰箱櫃上櫃",
+   "opt": {
+    "y": 1.85,
+    "h": 0.55,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "table",
+   "rect": [
+    4.82,
+    5.67,
+    1.42,
+    2.87
+   ],
+   "face": "S",
+   "label": "四人餐桌"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    4.33,
+    4.78,
+    1.7,
+    2.15
+   ],
+   "face": "E"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    4.33,
+    4.78,
+    2.15,
+    2.6
+   ],
+   "face": "E"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    5.71,
+    6.16,
+    1.7,
+    2.15
+   ],
+   "face": "W"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    5.71,
+    6.16,
+    2.15,
+    2.6
+   ],
+   "face": "W"
+  },
+  {
+   "type": "pendant",
+   "rect": [
+    5.2,
+    5.3,
+    1.65,
+    2.65
+   ],
+   "face": "E"
+  },
+  {
+   "type": "box",
+   "rect": [
+    6.72,
+    7.52,
+    2.72,
+    4.26
+   ],
+   "face": "W",
+   "label": "神桌 W153×D80",
+   "opt": {
+    "h": 0.95,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "counter",
+   "rect": [
+    8.3,
+    10.67,
+    1.08,
+    1.66
+   ],
+   "face": "N",
+   "label": "一字型廚具",
+   "opt": {
+    "hobAt": 10.18,
+    "sinkAt": 8.9
+   }
+  },
+  {
+   "type": "upperCab",
+   "rect": [
+    8.3,
+    9.75,
+    1.08,
+    1.43
+   ],
+   "face": "N"
+  },
+  {
+   "type": "hood",
+   "rect": [
+    9.78,
+    10.58,
+    1.08,
+    1.58
+   ],
+   "face": "N"
+  },
+  {
+   "type": "tallCab",
+   "rect": [
+    10.67,
+    11.52,
+    1.08,
+    1.67
+   ],
+   "face": "N",
+   "label": "電器高櫃",
+   "opt": {
+    "niche": true,
+    "h": 2.4
+   }
+  },
+  {
+   "type": "washer",
+   "rect": [
+    11.15,
+    11.75,
+    4.95,
+    5.55
+   ],
+   "face": "W"
+  },
+  {
+   "type": "plant",
+   "rect": [
+    11.3,
+    11.7,
+    3.0,
+    3.4
+   ],
+   "face": "S",
+   "opt": {
+    "s": 1.1
+   }
+  },
+  {
+   "type": "wardrobe",
+   "rect": [
+    7.67,
+    10.45,
+    2.85,
+    3.42
+   ],
+   "face": "N",
+   "label": "拉門衣櫃",
+   "opt": {
+    "h": 2.4,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "tallCab",
+   "rect": [
+    9.92,
+    10.45,
+    5.12,
+    5.7
+   ],
+   "face": "W",
+   "label": "收納高櫃",
+   "opt": {
+    "h": 2.4
+   }
+  },
+  {
+   "type": "desk",
+   "rect": [
+    9.82,
+    10.45,
+    3.62,
+    5.0
+   ],
+   "face": "W",
+   "label": "窗前書桌",
+   "opt": {
+    "lamp": true
+   }
+  },
+  {
+   "type": "officeChair",
+   "rect": [
+    9.2,
+    9.7,
+    4.05,
+    4.55
+   ],
+   "face": "E"
+  },
+  {
+   "type": "shelf",
+   "rect": [
+    7.67,
+    8.02,
+    3.5,
+    4.78
+   ],
+   "face": "E",
+   "label": "書牆",
+   "opt": {
+    "h": 2.4,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "box",
+   "rect": [
+    8.4,
+    8.9,
+    4.9,
+    5.4
+   ],
+   "face": "S",
+   "label": "貓窩",
+   "opt": {
+    "h": 0.25,
+    "mat": "fabricL"
+   }
+  },
+  {
+   "type": "box",
+   "rect": [
+    0.52,
+    4.42,
+    8.76,
+    8.89
+   ],
+   "face": "S",
+   "label": "灰藍床頭封板",
+   "opt": {
+    "h": 1.15,
+    "mat": "accent"
+   }
+  },
+  {
+   "type": "bed",
+   "rect": [
+    1.62,
+    3.38,
+    6.72,
+    8.76
+   ],
+   "face": "S",
+   "label": "Queen 床"
+  },
+  {
+   "type": "nightstand",
+   "rect": [
+    1.12,
+    1.57,
+    8.31,
+    8.75
+   ],
+   "face": "S"
+  },
+  {
+   "type": "nightstand",
+   "rect": [
+    3.43,
+    3.88,
+    8.31,
+    8.75
+   ],
+   "face": "S"
+  },
+  {
+   "type": "wardrobe",
+   "rect": [
+    0.55,
+    2.95,
+    5.28,
+    5.88
+   ],
+   "face": "N",
+   "label": "主臥衣櫃",
+   "opt": {
+    "h": 2.4,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "rug",
+   "rect": [
+    1.25,
+    3.75,
+    5.95,
+    7.2
+   ],
+   "face": "S"
+  },
+  {
+   "type": "plant",
+   "rect": [
+    0.6,
+    0.95,
+    8.3,
+    8.65
+   ],
+   "face": "S"
+  },
+  {
+   "type": "shower",
+   "rect": [
+    4.56,
+    6.1,
+    7.95,
+    8.89
+   ],
+   "face": "S",
+   "opt": {
+    "side": false
+   }
+  },
+  {
+   "type": "vanity",
+   "rect": [
+    5.58,
+    6.1,
+    7.38,
+    7.92
+   ],
+   "face": "W"
+  },
+  {
+   "type": "toilet",
+   "rect": [
+    5.4,
+    6.1,
+    6.72,
+    7.18
+   ],
+   "face": "W"
+  },
+  {
+   "type": "shower",
+   "rect": [
+    6.22,
+    7.03,
+    7.87,
+    8.89
+   ],
+   "face": "S"
+  },
+  {
+   "type": "vanity",
+   "rect": [
+    7.1,
+    7.88,
+    7.92,
+    8.44
+   ],
+   "face": "S"
+  },
+  {
+   "type": "toilet",
+   "rect": [
+    6.22,
+    6.92,
+    7.08,
+    7.53
+   ],
+   "face": "E"
+  },
+  {
+   "type": "box",
+   "rect": [
+    8.33,
+    11.27,
+    8.8,
+    8.89
+   ],
+   "face": "S",
+   "label": "床頭封板",
+   "opt": {
+    "h": 1.1,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "bed",
+   "rect": [
+    9.1,
+    10.5,
+    6.7,
+    8.8
+   ],
+   "face": "S",
+   "label": "雙人床"
+  },
+  {
+   "type": "nightstand",
+   "rect": [
+    10.58,
+    11.0,
+    8.36,
+    8.78
+   ],
+   "face": "S"
+  },
+  {
+   "type": "shelf",
+   "rect": [
+    8.0,
+    8.34,
+    6.84,
+    8.88
+   ],
+   "face": "E",
+   "label": "半開放書櫃",
+   "opt": {
+    "h": 2.4,
+    "mat": "wood"
+   }
+  },
+  {
+   "type": "plant",
+   "rect": [
+    7.0,
+    7.4,
+    4.45,
+    4.85
+   ],
+   "face": "S",
+   "opt": {
+    "s": 1.2
+   }
+  }
+ ],
+ "storage": [
+  {
+   "name": "鞋櫃",
+   "at": [
+    4.14,
+    0.75
+   ]
+  },
+  {
+   "name": "臥榻抽屜",
+   "at": [
+    0.42,
+    2.3
+   ]
+  },
+  {
+   "name": "電視矮櫃",
+   "at": [
+    1.2,
+    4.6
+   ]
+  },
+  {
+   "name": "餐櫃＋貓砂櫃",
+   "at": [
+    4.5,
+    4.25
+   ]
+  },
+  {
+   "name": "神桌下櫃",
+   "at": [
+    6.6,
+    2.3
+   ]
+  },
+  {
+   "name": "廚具＋電器櫃",
+   "at": [
+    9.9,
+    1.35
+   ]
+  },
+  {
+   "name": "書房衣櫃",
+   "at": [
+    9.5,
+    3.1
+   ]
+  },
+  {
+   "name": "書牆",
+   "at": [
+    8.1,
+    4.3
+   ]
+  },
+  {
+   "name": "收納高櫃",
+   "at": [
+    10.1,
+    5.4
+   ]
+  },
+  {
+   "name": "主臥衣櫃",
+   "at": [
+    1.75,
+    5.75
+   ]
+  },
+  {
+   "name": "次臥書櫃",
+   "at": [
+    8.17,
+    7.8
+   ]
+  }
+ ],
+ "cameras": [
+  {
+   "id": "01_玄關",
+   "room": "玄關",
+   "eye": [
+    3.35,
+    0.35
+   ],
+   "look": [
+    3.6,
+    4.6
+   ],
+   "fov": 66,
+   "desc": "Entrance seen from the front door: on the right a full-height white oak handleless shoe cabinet with a floating gap at the bottom; concrete walls; ahead the open living-dining space with a white oak dining table and a tall white oak storage wall at the far end."
+  },
+  {
+   "id": "02_客廳",
+   "room": "客廳",
+   "eye": [
+    3.9,
+    1.7
+   ],
+   "look": [
+    0.6,
+    4.4
+   ],
+   "fov": 68,
+   "desc": "Living room: on the left wall a long built-in white oak window bench (daybed) with grey-blue cushion under a wide black-framed window, small white oak cat steps mounted on the wall above it leading to a high cat walkway; at the far wall a TV wall with a low floating cabinet and a black TV; light grey fabric sofa with linen cushions, white oak coffee table, pale rug, floor lamp; exposed concrete walls."
+  },
+  {
+   "id": "03_餐廳",
+   "room": "餐廳",
+   "eye": [
+    2.3,
+    3.85
+   ],
+   "look": [
+    7.0,
+    1.9
+   ],
+   "fov": 70,
+   "desc": "Dining area: white oak four-seat dining table with black legs and four white oak chairs, slim black linear pendant above; on the right a low white oak cabinet (household altar table, plain and minimal); concrete walls; the kitchen door in the distance."
+  },
+  {
+   "id": "04_廚房",
+   "room": "廚房",
+   "eye": [
+    7.85,
+    2.5
+   ],
+   "look": [
+    10.9,
+    1.25
+   ],
+   "fov": 72,
+   "desc": "Galley kitchen: straight-line warm-white flat-panel base cabinets with pale grey stone countertop, stainless sink with black faucet, black induction hob, slim range hood, white upper cabinets, tall white appliance cabinet with oven niche at the end, small window on the end wall; matte grey stone floor tiles."
+  },
+  {
+   "id": "05_主臥",
+   "room": "主臥",
+   "eye": [
+    4.25,
+    5.55
+   ],
+   "look": [
+    1.6,
+    8.3
+   ],
+   "fov": 72,
+   "desc": "Master bedroom: queen bed with white and oatmeal linen bedding against a full-width grey-blue upholstered headboard panel, white oak nightstands with small ceramic lamps; black-framed window on the left wall; concrete walls; tall white oak wardrobe on the left near the camera."
+  },
+  {
+   "id": "06_主浴",
+   "room": "主浴",
+   "eye": [
+    4.85,
+    6.35
+   ],
+   "look": [
+    5.4,
+    8.7
+   ],
+   "fov": 76,
+   "desc": "Master bathroom, small and enclosed: walk-in shower with a clear glass screen at the far end, wall-hung toilet and a white oak floating vanity with a stone basin on the right; micro-cement grey walls, matte grey stone floor. Do NOT invent any window or extra doorway; keep the exact framing."
+  },
+  {
+   "id": "07_客浴",
+   "room": "客浴",
+   "eye": [
+    7.5,
+    6.88
+   ],
+   "look": [
+    6.7,
+    8.7
+   ],
+   "fov": 76,
+   "desc": "Guest bathroom, very small and enclosed: shower corner with clear glass at the back left, toilet on the left, white oak vanity with basin on the right; micro-cement grey walls, matte grey stone floor. Do NOT invent any window, corridor or opening that is not in the screenshot; keep the exact framing."
+  },
+  {
+   "id": "08_次臥",
+   "room": "次臥",
+   "eye": [
+    8.25,
+    6.05
+   ],
+   "look": [
+    10.9,
+    8.3
+   ],
+   "fov": 72,
+   "desc": "Second bedroom: double bed with linen bedding against a white oak headboard panel, white oak nightstand, black-framed window on the right wall; along the left wall a full-height white oak semi-open bookcase (wood doors top and bottom, glass doors in the middle); concrete walls."
+  },
+  {
+   "id": "09_書房",
+   "room": "書房",
+   "eye": [
+    7.85,
+    5.5
+   ],
+   "look": [
+    10.4,
+    3.6
+   ],
+   "fov": 74,
+   "desc": "Study: white oak desk in front of a black-framed window looking out to the service balcony, black office chair, desk lamp; full-height white oak sliding wardrobe along the right wall, white oak bookshelf wall on the left; small round cat bed on the floor; concrete walls."
+  },
+  {
+   "id": "10_臥榻與貓跳台",
+   "room": "臥榻與貓跳台",
+   "eye": [
+    2.6,
+    2.1
+   ],
+   "look": [
+    0.2,
+    3.6
+   ],
+   "fov": 64,
+   "desc": "Close view of the built-in white oak window bench with grey-blue cushion under a large black-framed window, white oak cat steps rising diagonally on the concrete wall to a high cat walkway, soft daylight; a cat sleeping on the bench."
+  }
+ ],
+ "deck": {
+  "title": "侘寂住宅 室內設計提案",
+  "concept": "靜・素・與貓同居",
+  "subtitle": "侘寂．清水模 × 白橡木",
+  "conceptText": "清水模灰與白橡木留白，光影入室；收納藏進牆面，貓在家中自在漫步",
+  "conceptNotes": "靜：低彩度與留白，讓光影成為主角。素：清水模語彙（以安藤忠雄的清水模建築為靈感）、白橡木、亞麻與石材，材質誠實不修飾。與貓同居：跳台、貓走道、貓砂櫃整合在櫃體與牆面。",
+  "coverImage": "02_客廳",
+  "conceptImage": "10_臥榻與貓跳台",
+  "needs": [
+   {
+    "icon": "LuBedDouble",
+    "text": "兩房"
+   },
+   {
+    "icon": "LuBookOpen",
+    "text": "書房"
+   },
+   {
+    "icon": "LuPackage",
+    "text": "多收納"
+   },
+   {
+    "icon": "LuCat",
+    "text": "養貓"
+   }
+  ],
+  "needsCaption": "兩房兩衛＋書房，約 23 坪",
+  "needsNotes": "業主需求：兩房、書房、多收納、養貓。原更衣室改為書房兼收納，保留整面拉門衣櫃與高櫃；主臥增設衣櫃補足收納。",
+  "styleTitle": "風格定位：侘寂．清水模語彙",
+  "ratio": [
+   [
+    "清水模灰",
+    45,
+    "accent5"
+   ],
+   [
+    "白橡木",
+    30,
+    "accent1"
+   ],
+   [
+    "暖白",
+    17,
+    "accent4"
+   ],
+   [
+    "灰藍",
+    6,
+    "accent3"
+   ],
+   [
+    "黑鐵",
+    2,
+    "dk1"
+   ]
+  ],
+  "moods": [
+   [
+    "10_臥榻與貓跳台",
+    "臥榻與貓跳台"
+   ],
+   [
+    "05_主臥",
+    "灰藍床頭"
+   ],
+   [
+    "09_書房",
+    "窗前書房"
+   ]
+  ],
+  "styleCaption": "清水模灰打底、白橡木帶溫度、灰藍點到為止",
+  "styleNotes": "色彩比例：清水模灰 45%、白橡木 30%、暖白 17%、灰藍 6%、黑鐵 2%。以安藤忠雄的清水模建築語彙為靈感，非其本人作品。",
+  "planCaption": "公私分區，原更衣室轉為書房兼收納",
+  "planNotes": "北側主臥、主浴、客浴、次臥；中段書房（原更衣室）與工作陽台；南側客餐廳、玄關與廚房。圖面無尺寸，依神桌 W153×D80 比例換算，皆為估算。",
+  "storageHeadline": "櫃體做到頂、藏進牆，貓砂也有專屬位置",
+  "storageCaption": "全室 11 處收納，回應「多收納」",
+  "birdseyeCaption": "整層去天花板鳥瞰，看懂公私分區與動線",
+  "perspectivePages": [
+   {
+    "title": "空間透視（一）公共區",
+    "layout": "grid",
+    "images": [
+     "01_玄關",
+     "02_客廳",
+     "03_餐廳",
+     "04_廚房"
+    ],
+    "caption": "清水模牆與白橡木櫃，一進門就安靜下來",
+    "notes": "玄關到頂鞋櫃；客廳臥榻窗景與電視牆；餐廳整面收納餐櫃（內含冰箱櫃與貓砂櫃）；一字型廚房連工作陽台。"
+   },
+   {
+    "title": "空間透視（二）私領域",
+    "layout": "bigLeft",
+    "images": [
+     "05_主臥",
+     "08_次臥",
+     "06_主浴",
+     "07_客浴"
+    ],
+    "caption": "灰藍床頭封板，衛浴以微水泥與石材延續",
+    "notes": "主臥灰藍床頭封板與白橡木衣櫃；次臥半開放書櫃；主浴、客浴乾濕分離。"
+   },
+   {
+    "title": "空間透視（三）書房與貓",
+    "layout": "bigRight",
+    "images": [
+     "09_書房",
+     "10_臥榻與貓跳台"
+    ],
+    "caption": "窗前書房，貓沿著牆上跳板走進光裡",
+    "notes": "原更衣室改為書房兼收納：窗前書桌、書牆、整面拉門衣櫃。客廳臥榻上方設貓跳板與高處貓走道；書房與陽台門設貓門；沙發用貓抓布。"
+   }
+  ],
+  "materials": [
+   [
+    "清水模塗料",
+    "主要牆面",
+    "accent5"
+   ],
+   [
+    "白橡木地板",
+    "全室地坪",
+    "accent6"
+   ],
+   [
+    "白橡木貼皮",
+    "櫃體、臥榻、書牆",
+    "accent1"
+   ],
+   [
+    "灰藍布料／烤漆",
+    "坐墊、床頭封板",
+    "accent3"
+   ],
+   [
+    "霧面石材磚",
+    "浴室、廚房地坪",
+    "C6C4BF"
+   ]
+  ],
+  "materialsCaption": "清水模與白橡木為主角，灰藍只做點綴",
+  "materialsNotes": "清水模塗料（礦物灰泥）、白橡木超耐磨地板、白橡木實木貼皮、灰藍貓抓布與烤漆、霧面石材磚。貓友善：地板與沙發選耐刮材質。",
+  "closingImage": "02_客廳",
+  "closing": "留白給光，也留一條路給貓",
+  "steps": [
+   "確認平面",
+   "施工圖",
+   "報價",
+   "施工"
+  ]
+ }
+}

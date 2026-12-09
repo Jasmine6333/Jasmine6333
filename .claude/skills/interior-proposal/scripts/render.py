@@ -28,7 +28,7 @@ Room: {desc}
 Architectural interior photography, realistic materials and textures, high detail, natural colors, no people, no text, no watermark. 16:9."""
 
 BIRD = """Turn this 3D model screenshot into a photorealistic 3D isometric bird's-eye cutaway rendering of the whole apartment floor with the ceiling removed.
-STRICT: keep every partition wall, column, door and window opening and every furniture item exactly where it is in the screenshot; do not add or remove any wall. Keep the same viewing angle and framing. Walls are cut at the same height as in the screenshot.
+STRICT: keep every partition wall, column, door and window opening and every furniture item exactly where it is in the screenshot; do not add or remove any wall. Keep the same viewing angle, camera distance and framing: the apartment must fill the frame exactly as large as in the screenshot, do not zoom out or add empty margins. Walls are cut at the same height as in the screenshot.
 Style: {style}. Soft natural daylight, realistic materials, gentle shadows, clean architectural visualization, no text labels, no watermark. 16:9, high resolution."""
 
 
