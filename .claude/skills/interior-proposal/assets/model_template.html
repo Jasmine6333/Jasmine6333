@@ -193,8 +193,10 @@ function drawStone(g, s) {
   g.fillStyle = 'rgba(0,0,0,0.13)';
   for (const p of [0, s / 2]) { g.fillRect(p, 0, 2, s); g.fillRect(0, p, s, 2); }
 }
-const FLOOR = (DATA.floors && DATA.floors.main) || [EX0, EX1, EY0, EY1];
-const oakTex = canvasTex(1024, drawOak, (FLOOR[1] - FLOOR[0]) / 2.4, (FLOOR[3] - FLOOR[2]) / 2.4);
+// floors.main 可以是一個矩形，或多個矩形（不規則平面）
+const FLOOR0 = (DATA.floors && DATA.floors.main) || [EX0, EX1, EY0, EY1];
+const FLOORS = Array.isArray(FLOOR0[0]) ? FLOOR0 : [FLOOR0];
+const oakTex = canvasTex(1024, drawOak, 1, 1);
 const veneerTex = canvasTex(512, drawVeneer);
 const stoneTex = canvasTex(512, drawStone);
 
@@ -266,23 +268,28 @@ function planBox(p, mat, x0, x1, y0, y1, z0, z1, shadow = true) {
 const statics = new THREE.Group(); statics.name = 'site'; scene.add(statics);
 const ground = mk(new THREE.PlaneGeometry(SPAN * 7, SPAN * 7), M.ground, statics);
 ground.rotation.x = -Math.PI / 2; ground.position.set(CX, -0.3, -CY); ground.name = 'ground';
-planBox(statics, M.slab, EX0, EX1, EY0, EY1, -0.28, -0.04).name = 'slab';
-planBox(statics, M.floor, ...FLOOR, -0.04, 0).name = 'floor';
+for (const r of BLD.slab || [[EX0, EX1, EY0, EY1]]) planBox(statics, M.slab, ...r, -0.28, -0.045).name = 'slab';
+for (const [x0, x1, y0, y1] of FLOORS) {
+  const t = oakTex.clone(); t.needsUpdate = true; t.repeat.set((x1 - x0) / 2.4, (y1 - y0) / 2.4);
+  const mat = std({ map: t, roughness: 0.55 }, M.floor.userData.hex); mat.name = 'floor';
+  // 只有頂面用木紋，側面用素色，避免拉伸
+  planBox(statics, [M.slab, M.slab, mat, M.slab, M.slab, M.slab], x0, x1, y0, y1, -0.04, 0).name = 'floor';
+}
 for (const [x0, x1, y0, y1] of (DATA.floors && DATA.floors.stone) || []) {
   const t = stoneTex.clone(); t.needsUpdate = true; t.repeat.set((x1 - x0) / 1.2, (y1 - y0) / 1.2);
   const mat = std({ map: t, roughness: 0.6 }, ST.stone || '#d5d4d0'); mat.name = 'stone';
   const m = mk(new THREE.PlaneGeometry(x1 - x0, y1 - y0), mat, statics);
   m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.003, -(y0 + y1) / 2); m.name = 'stone-floor';
 }
-// 陽台：地坪＋女兒牆（0.12 厚、1.05 高），open＝貼著建築的那一邊不做女兒牆
+// 陽台：地坪＋女兒牆（0.12 厚、1.05 高），open＝不做女兒牆的邊，可多邊，如 "WS"
 const BALC = DATA.balconies || [];
 for (const b of BALC) {
   const [x0, x1, y0, y1] = b.rect, t = 0.12, ph = 1.05, open = b.open || '';
   planBox(statics, M.deck, x0, x1, y0, y1, -0.28, -0.05);
-  if (open !== 'W') planBox(statics, M.wall, x0, x0 + t, y0, y1, -0.05, ph);
-  if (open !== 'E') planBox(statics, M.wall, x1 - t, x1, y0, y1, -0.05, ph);
-  if (open !== 'S') planBox(statics, M.wall, x0, x1, y0, y0 + t, -0.05, ph);
-  if (open !== 'N') planBox(statics, M.wall, x0, x1, y1 - t, y1, -0.05, ph);
+  if (!open.includes('W')) planBox(statics, M.wall, x0, x0 + t, y0, y1, -0.05, ph);
+  if (!open.includes('E')) planBox(statics, M.wall, x1 - t, x1, y0, y1, -0.05, ph);
+  if (!open.includes('S')) planBox(statics, M.wall, x0, x1, y0, y0 + t, -0.05, ph);
+  if (!open.includes('N')) planBox(statics, M.wall, x0, x1, y1 - t, y1, -0.05, ph);
 }
 
 /* ================= 牆、柱、門窗（可切換剖切） ================= */
