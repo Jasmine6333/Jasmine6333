@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C-201 住宅 3D 室內模型</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#ebe8e3;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","WenQuanYi Zen Hei",sans-serif}
+  #app{position:fixed;inset:0}
+  .panel{position:fixed;top:16px;left:16px;z-index:10;max-width:360px;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-radius:12px;
+    padding:14px 16px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+  .panel h1{font-size:16px;margin:0 0 2px;color:#2b2622;letter-spacing:1px}
+  .panel p{margin:0 0 10px;font-size:12px;color:#857b71}
+  .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .row small{width:100%;font-size:11px;color:#9a9087;margin-top:4px}
+  button{font:inherit;font-size:13px;border:1px solid #d8d1c8;background:#fff;color:#3a332e;
+    border-radius:8px;padding:6px 11px;cursor:pointer;transition:background .15s}
+  button:hover{background:#f4efe8}
+  button.on{background:#2f2a26;color:#fff;border-color:#2f2a26}
+  .hint{position:fixed;bottom:14px;left:16px;z-index:10;font-size:12px;color:#7d746b;
+    background:rgba(255,255,255,.8);padding:6px 10px;border-radius:8px}
+  .lbl{pointer-events:none;text-align:center;background:rgba(255,255,255,.9);border-radius:6px;
+    padding:3px 8px;box-shadow:0 1px 4px rgba(0,0,0,.15);white-space:nowrap;line-height:1.3}
+  .lbl b{display:block;font-size:12px;color:#2b2622;font-weight:600}
+  .lbl span{font-size:10.5px;color:#8a7f74}
+  .north{font:700 13px sans-serif;color:#7A2E2E;text-align:center;line-height:1}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    color:#7A2E2E;font-size:15px;text-align:center;padding:20px}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div class="panel">
+  <h1>C-201 住宅 3D 室內模型</h1>
+  <p>現代簡約．淺橡木 × 暖白｜單位 m｜淨高 3.3 m</p>
+  <div class="row">
+    <button id="bPersp">透視</button>
+    <button id="bTop">俯視</button>
+    <button id="bReset">重設視角</button>
+  </div>
+  <div class="row">
+    <button id="bCut" class="on">剖切 1.2 m</button>
+    <button id="bFull">全高</button>
+    <button id="bFurn" class="on">家具：顯示</button>
+    <button id="bLbl" class="on">標示：顯示</button>
+    <small>面積以牆中心線計算，為約略值</small>
+  </div>
+</div>
+<div class="hint">左鍵拖曳旋轉・滾輪縮放・右鍵拖曳平移</div>
+<div id="err">Three.js 載入失敗，請確認網路連線後重新整理。</div>
+
+<script>
+  window.addEventListener('error', e => {
+    if (String(e.message || '').match(/import|module|fetch/i)) document.getElementById('err').style.display = 'flex';
+  });
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ================= 基本設定 =================
+   平面座標：原點＝西南角柱外緣，X 向東、Y 向北（m）
+   Three.js：x = X，z = -Y，y 為高度                      */
+const H = 3.3, CUT = 1.2;
+const CX = 5.9, CY = 5.45;
+
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.82;
+app.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(innerWidth, innerHeight);
+Object.assign(labelRenderer.domElement.style, { position: 'absolute', top: 0, left: 0, pointerEvents: 'none' });
+app.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe2ded8);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.3;
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 2;
+controls.maxDistance = 45;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+/* ================= 光線：柔和日光 ================= */
+scene.add(new THREE.HemisphereLight(0xf2efe9, 0xb5a794, 0.8));
+const sun = new THREE.DirectionalLight(0xffeed6, 2.3);
+sun.position.set(CX + 6, 17, -CY + 8);
+sun.target.position.set(CX, 0, -CY);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50 });
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+/* ================= 程序化材質貼圖 ================= */
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647, (seed - 1) / 2147483646);
+function canvasTex(size, draw, rx = 1, ry = 1) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+// 淺橡木地板：一張貼圖代表 2.4 m × 2.4 m，木板寬 0.2 m、長 0.9–1.8 m 交錯
+function drawOak(g, s) {
+  const px = s / 2.4, pw = 0.2 * px, rows = Math.round(s / pw);
+  for (let r = 0; r < rows; r++) {
+    let x = -rnd() * 1.2 * px; const y = r * pw;
+    while (x < s) {
+      const len = (0.9 + rnd() * 0.9) * px;
+      g.fillStyle = `hsl(${32 + rnd() * 5},${38 + rnd() * 10}%,${62 + rnd() * 8}%)`;
+      g.fillRect(x, y, len, pw);
+      for (let k = 0; k < 16; k++) {
+        const yy = y + 2 + rnd() * (pw - 4), amp = rnd() * 2.2, ph = rnd() * 6;
+        g.strokeStyle = `rgba(125,88,52,${0.05 + rnd() * 0.09})`;
+        g.lineWidth = 0.5 + rnd() * 1.3;
+        g.beginPath(); g.moveTo(x, yy);
+        for (let xx = x; xx <= x + len; xx += 12) g.lineTo(xx, yy + Math.sin(xx * 0.015 + ph) * amp);
+        g.stroke();
+      }
+      if (rnd() < 0.35) { // 木節
+        g.fillStyle = 'rgba(120,80,45,0.18)';
+        g.beginPath(); g.ellipse(x + rnd() * len, y + pw / 2, 6 + rnd() * 6, 2.5, 0, 0, 7); g.fill();
+      }
+      g.fillStyle = 'rgba(95,68,42,0.35)'; g.fillRect(x, y, 1.3, pw);
+      x += len;
+    }
+    g.fillStyle = 'rgba(95,68,42,0.30)'; g.fillRect(0, y, s, 1.3);
+  }
+}
+// 家具木皮：細直紋
+function drawVeneer(g, s) {
+  g.fillStyle = '#cfb48d'; g.fillRect(0, 0, s, s);
+  for (let k = 0; k < 160; k++) {
+    const y = rnd() * s, amp = rnd() * 3, ph = rnd() * 6;
+    g.strokeStyle = `rgba(130,92,55,${0.04 + rnd() * 0.08})`;
+    g.lineWidth = 0.6 + rnd() * 1.4;
+    g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= s; x += 10) g.lineTo(x, y + Math.sin(x * 0.012 + ph) * amp);
+    g.stroke();
+  }
+}
+// 淺灰石材：一張貼圖 1.2 m，磚 0.6 m
+function drawStone(g, s) {
+  g.fillStyle = '#d5d4d0'; g.fillRect(0, 0, s, s);
+  const img = g.getImageData(0, 0, s, s), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 14; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  for (let k = 0; k < 40; k++) {
+    g.strokeStyle = `rgba(150,150,146,${0.08 + rnd() * 0.1})`; g.lineWidth = 0.6;
+    g.beginPath(); let x = rnd() * s, y = rnd() * s; g.moveTo(x, y);
+    for (let j = 0; j < 6; j++) { x += (rnd() - 0.5) * 60; y += (rnd() - 0.3) * 40; g.lineTo(x, y); }
+    g.stroke();
+  }
+  g.fillStyle = '#b9b7b2';
+  for (const p of [0, s / 2]) { g.fillRect(p, 0, 2, s); g.fillRect(0, p, s, 2); }
+}
+const oakTex = canvasTex(1024, drawOak, 11.0 / 2.4, 10.1 / 2.4);
+const veneerTex = canvasTex(512, drawVeneer);
+const stoneTex = canvasTex(512, drawStone);
+
+const std = (o) => new THREE.MeshStandardMaterial(o);
+const M = {
+  wall:    std({ color: 0xf1ebe1, roughness: 0.92 }),
+  cap:     std({ color: 0x4a4541, roughness: 0.9 }),
+  slab:    std({ color: 0xdedad4, roughness: 0.95 }),
+  ground:  std({ color: 0xdcd8d2, roughness: 1 }),
+  floor:   std({ map: oakTex, roughness: 0.55 }),
+  deck:    std({ color: 0xcfcac2, roughness: 0.9 }),
+  wood:    std({ map: veneerTex, roughness: 0.55 }),
+  white:   std({ color: 0xf7f6f3, roughness: 0.45 }),
+  fabric:  std({ color: 0xb9b5ae, roughness: 0.97 }),
+  fabricL: std({ color: 0xcfcbc4, roughness: 0.97 }),
+  greyD:   std({ color: 0x8c8883, roughness: 0.95 }),
+  linen:   std({ color: 0xf6f4f0, roughness: 0.95 }),
+  duvet:   std({ color: 0xdedbd5, roughness: 0.95 }),
+  rug:     std({ color: 0xcdc5b8, roughness: 1 }),
+  black:   std({ color: 0x232323, roughness: 0.45, metalness: 0.3 }),
+  gloss:   std({ color: 0x111111, roughness: 0.15, metalness: 0.1 }),
+  steel:   std({ color: 0xc9ccce, roughness: 0.3, metalness: 0.85 }),
+  sinkM:   std({ color: 0x9a9ea2, roughness: 0.35, metalness: 0.7 }),
+  quartz:  std({ color: 0xe9e8e4, roughness: 0.3 }),
+  ceramic: std({ color: 0xfbfbfa, roughness: 0.18 }),
+  red:     std({ color: 0x7a2e2e, roughness: 0.85 }),
+  groove:  std({ color: 0x8a847e, roughness: 0.9 }),
+  frame:   std({ color: 0x3a3a3a, roughness: 0.5, metalness: 0.4 }),
+  mirror:  std({ color: 0xdfe6ea, roughness: 0.04, metalness: 1 }),
+  led:     std({ color: 0xfff3d6, emissive: 0xffe2b0, emissiveIntensity: 1.6 }),
+  green:   std({ color: 0x6e8c58, roughness: 0.9 }),
+  greenD:  std({ color: 0x4f6e3f, roughness: 0.9 }),
+  pot:     std({ color: 0xe8e4de, roughness: 0.8 }),
+  stone:   std({ map: stoneTex, roughness: 0.6 }),
+  glass:   new THREE.MeshPhysicalMaterial({ color: 0xcfe3ea, transparent: true, opacity: 0.25,
+             roughness: 0.05, metalness: 0, depthWrite: false, side: THREE.DoubleSide }),
+  keyW:    std({ color: 0xfaf9f6, roughness: 0.3 }),
+};
+
+/* ================= 幾何小工具 ================= */
+function mk(geo, mat, parent, shadow = true) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = m.receiveShadow = shadow;
+  if (parent) parent.add(m);
+  return m;
+}
+// 立方體：寬 w(x)、高 h(y)、深 d(z)，(x, y底, z)，r＞0 為圓角
+function B(p, mat, w, h, d, x, y, z, r = 0) {
+  const rr = Math.min(r, w / 2, h / 2, d / 2) * 0.95;
+  const geo = rr > 0.002 ? new RoundedBoxGeometry(w, h, d, 3, rr) : new THREE.BoxGeometry(w, h, d);
+  const m = mk(geo, mat, p);
+  m.position.set(x, y + h / 2, z);
+  return m;
+}
+function Cyl(p, mat, rt, rb, h, x, y, z, seg = 20) {
+  const m = mk(new THREE.CylinderGeometry(rt, rb, h, seg), mat, p);
+  m.position.set(x, y + h / 2, z);
+  return m;
+}
+// 平面座標的方塊（建築用）
+function planBox(p, mat, x0, x1, y0, y1, z0, z1, shadow = true) {
+  const m = mk(new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0), mat, p, shadow);
+  m.position.set((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2);
+  return m;
+}
+
+/* ================= 地坪、樓板、陽台 ================= */
+const statics = new THREE.Group(); scene.add(statics);
+mk(new THREE.PlaneGeometry(80, 80), M.ground, statics).rotation.x = -Math.PI / 2;
+statics.children[0].position.y = -0.3;
+planBox(statics, M.slab, 0, 11.8, 0, 10.9, -0.28, -0.04);
+planBox(statics, M.floor, 0.4, 11.4, 0.4, 10.5, -0.04, 0);
+// 浴室淺灰石材
+for (const [x0, x1, y0, y1] of [[3.49, 5.54, 7.90, 10.50], [5.54, 7.15, 7.90, 10.50]]) {
+  const t = stoneTex.clone(); t.needsUpdate = true; t.repeat.set((x1 - x0) / 1.2, (y1 - y0) / 1.2);
+  const m = mk(new THREE.PlaneGeometry(x1 - x0, y1 - y0), std({ map: t, roughness: 0.6 }), statics);
+  m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.003, -(y0 + y1) / 2);
+}
+// 陽台：地坪＋女兒牆（0.12 厚、1.1 高）
+const BALC = [[-0.725, 0.325, 6.95, 10.10], [11.475, 12.525, 6.95, 10.10],
+              [-0.725, 0.325, 0.60, 4.75], [11.475, 12.525, 0.60, 4.75]];
+for (const [x0, x1, y0, y1] of BALC) {
+  planBox(statics, M.deck, x0, x1, y0, y1, -0.28, -0.05);
+  const west = x0 < 0, t = 0.12, ph = 1.05;
+  if (west) planBox(statics, M.wall, x0, x0 + t, y0, y1, -0.05, ph);
+  else planBox(statics, M.wall, x1 - t, x1, y0, y1, -0.05, ph);
+  planBox(statics, M.wall, x0, x1, y0, y0 + t, -0.05, ph);
+  planBox(statics, M.wall, x0, x1, y1 - t, y1, -0.05, ph);
+}
+
+/* ================= 牆、柱、門窗（可切換剖切） ================= */
+const arch = new THREE.Group(); scene.add(arch);
+let cutMode = true;
+
+function wallBox(x0, x1, y0, y1, z0, z1) {
+  const cap = cutMode ? CUT : H, top = Math.min(z1, cap);
+  if (top <= z0 + 1e-4) return;
+  const topMat = (cutMode && z1 > cap + 1e-4) ? M.cap : M.wall;
+  const m = mk(new THREE.BoxGeometry(x1 - x0, top - z0, y1 - y0),
+               [M.wall, M.wall, topMat, M.wall, M.wall, M.wall], arch);
+  m.position.set((x0 + x1) / 2, (z0 + top) / 2, -(y0 + y1) / 2);
+}
+function addWindow(hor, c, o) {
+  const cap = cutMode ? CUT : H, top = Math.min(o.sill + o.h, cap);
+  if (top <= o.sill + 1e-4) return;
+  const piece = (u0, u1, z0, z1, mat, th, shadow = true) => {
+    if (z1 <= z0) return;
+    if (hor) planBox(arch, mat, u0, u1, c - th / 2, c + th / 2, z0, z1, shadow);
+    else planBox(arch, mat, c - th / 2, c + th / 2, u0, u1, z0, z1, shadow);
+  };
+  const fw = 0.045, fd = 0.07;
+  piece(o.s, o.e, o.sill, top, M.glass, 0.012, false);
+  piece(o.s, o.s + fw, o.sill, top, M.frame, fd);
+  piece(o.e - fw, o.e, o.sill, top, M.frame, fd);
+  piece(o.s, o.e, o.sill, o.sill + fw, M.frame, fd);
+  if (o.sill + o.h <= cap) piece(o.s, o.e, top - fw, top, M.frame, fd);
+  for (let k = 1; k < (o.panels || 1); k++) {
+    const u = o.s + (o.e - o.s) * k / o.panels;
+    piece(u - fw / 2, u + fw / 2, o.sill, top, M.frame, fd);
+  }
+  if (o.transom && o.sill + o.transom < top) piece(o.s, o.e, o.sill + o.transom - fw / 2, o.sill + o.transom + fw / 2, M.frame, fd);
+}
+// 牆中心線 (x1,y1)→(x2,y2)，厚 t，ops 為開口 {s,e,sill,h,glass,panels}
+function wall(x1, y1, x2, y2, t, ops = [], ext = 0) {
+  const hor = Math.abs(y1 - y2) < 1e-6;
+  const a = (hor ? Math.min(x1, x2) : Math.min(y1, y2)) - ext;
+  const b = (hor ? Math.max(x1, x2) : Math.max(y1, y2)) + ext;
+  const c = hor ? y1 : x1;
+  const seg = (u0, u1, z0, z1) => {
+    if (u1 - u0 < 1e-4) return;
+    hor ? wallBox(u0, u1, c - t / 2, c + t / 2, z0, z1) : wallBox(c - t / 2, c + t / 2, u0, u1, z0, z1);
+  };
+  let u = a;
+  for (const o of [...ops].sort((p, q) => p.s - q.s)) {
+    seg(u, o.s, 0, H);
+    if (o.sill > 0) seg(o.s, o.e, 0, o.sill);
+    seg(o.s, o.e, o.sill + o.h, H);
+    if (o.glass) addWindow(hor, c, o);
+    u = o.e;
+  }
+  seg(u, b, 0, H);
+}
+// 門窗表
+const W1 = (s, e) => ({ s, e, sill: 0.60, h: 1.80, glass: true, panels: 2, transom: 0.40 });
+const W2 = (s, e) => ({ s, e, sill: 1.00, h: 1.40, glass: true, panels: 2 });
+const W34 = (s, e) => ({ s, e, sill: 1.00, h: 1.40, glass: true, panels: 1 });
+const DW1 = (s, e) => ({ s, e, sill: 0.10, h: 2.30, glass: true, panels: 3 });
+const DW2 = (s, e) => ({ s, e, sill: 0.10, h: 2.30, glass: true, panels: 2 });
+const D1 = (s, e) => ({ s, e, sill: 0, h: 2.20 });
+const D2 = (s, e) => ({ s, e, sill: 0.10, h: 2.10, glass: true, panels: 1 });
+const d = (s, e, h = 2.10) => ({ s, e, sill: 0, h });
+
+const COLUMNS = [[0, 0], [4.2, 0], [11.0, 0], [0, 4.6], [4.2, 4.6], [11.0, 4.6], [0, 10.1], [4.2, 10.1], [11.0, 10.1]];
+const SHAFTS = [[4.755, 5.55, 9.75, 10.50], [10.65, 11.40, 5.40, 5.95], [0.40, 0.845, 0.475, 1.40]];
+
+function buildArch() {
+  arch.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+  arch.clear();
+  for (const [x, y] of COLUMNS) wallBox(x, x + 0.8, y, y + 0.8, 0, H);
+  for (const [x0, x1, y0, y1] of SHAFTS) wallBox(x0, x1, y0, y1, 0, H);
+  // 外牆 RC 0.15
+  const R = 0.15;
+  wall(0.8, 0.4, 4.2, 0.4, R);
+  wall(5.0, 0.4, 11.0, 0.4, R, [D1(5.15, 6.35)]);
+  wall(0.8, 10.5, 4.2, 10.5, R, [W1(1.80, 3.20)]);
+  wall(5.0, 10.5, 11.0, 10.5, R, [W34(5.55, 6.25), W1(8.10, 9.50)]);
+  wall(0.4, 0.8, 0.4, 4.6, R, [D2(1.40, 2.40), W2(3.20, 4.60)]);
+  wall(0.4, 5.4, 0.4, 10.1, R, [DW2(7.70, 9.30)]);
+  wall(11.4, 0.8, 11.4, 4.6, R, [DW1(1.10, 4.30)]);
+  wall(11.4, 5.4, 11.4, 10.1, R, [W34(5.98, 6.68), DW2(7.70, 9.30)]);
+  // 內隔間 磚牆 0.12
+  const T = 0.12, e = 0.06;
+  wall(0.40, 6.90, 4.83, 6.90, T, [d(1.60, 2.40)], e);            // IW-1 主臥／更衣、練琴
+  wall(3.49, 7.90, 3.49, 10.50, T, [], e);                         // IW-2
+  wall(3.49, 7.90, 7.15, 7.90, T, [d(3.62, 4.32), d(5.65, 6.35)], e); // IW-3 衛浴南牆
+  wall(7.15, 7.90, 8.15, 7.90, T, [], e);                          // IW-3b 門廳／書房
+  wall(4.83, 6.90, 4.83, 7.90, T, [d(7.00, 7.80)], e);             // IW-4 主臥門
+  wall(5.54, 7.90, 5.54, 10.50, T, [], e);                         // IW-5
+  wall(7.15, 7.90, 7.15, 10.50, T, [], e);                         // IW-6
+  wall(8.15, 6.90, 8.15, 7.90, T, [d(7.00, 7.80)], e);             // IW-7 書房門
+  wall(8.15, 6.90, 11.40, 6.90, T, [], e);                         // IW-8
+  wall(5.96, 6.90, 8.15, 6.90, T, [d(6.05, 6.85), d(7.25, 8.05)], e); // IW-9 儲藏、女兒房門
+  wall(2.94, 5.32, 2.94, 6.90, T, [], e);                          // IW-10
+  wall(0.40, 5.32, 4.20, 5.32, T, [], e);                          // IW-11
+  wall(4.83, 5.40, 4.83, 6.90, T, [d(5.50, 6.80)], e);             // IW-12 練琴拉門
+  wall(5.96, 4.69, 5.96, 6.90, T, [], e);                          // IW-13
+  wall(7.15, 4.69, 7.15, 6.90, T, [], e);                          // IW-14
+  wall(5.96, 4.69, 11.00, 4.69, T, [], e);                         // IW-15 電視牆
+  wall(0.40, 2.38, 4.83, 2.38, T, [], e);                          // IW-16
+  wall(4.83, 0.40, 4.83, 2.38, T, [d(1.55, 2.30)], e);             // IW-17 廚房門
+}
+buildArch();
+
+/* ================= 家具 ================= */
+const furn = new THREE.Group(); scene.add(furn);
+const ROT = { S: 0, N: Math.PI, E: Math.PI / 2, W: -Math.PI / 2 };
+// rect=[x0,x1,y0,y1]（平面座標），face＝正面朝向；builder 以「正面＝+z、底＝0」建模
+function place(builder, [x0, x1, y0, y1], face, opt = {}) {
+  const ew = face === 'E' || face === 'W';
+  const w = ew ? y1 - y0 : x1 - x0, dd = ew ? x1 - x0 : y1 - y0;
+  const g = new THREE.Group();
+  builder(g, w, dd, opt);
+  g.rotation.y = ROT[face];
+  g.position.set((x0 + x1) / 2, opt.y || 0, -(y0 + y1) / 2);
+  furn.add(g);
+  return g;
+}
+function legs4(g, w, d, h, inset = 0.06, mat = M.black, r = 0.018) {
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) Cyl(g, mat, r, r * 0.8, h, sx * (w / 2 - inset), 0, sz * (d / 2 - inset), 10);
+}
+
+function sofa(g, w, d, o) {
+  const armL = o.armL !== false, armR = o.armR !== false, back = o.back !== false;
+  const aw = 0.16, legH = 0.1, baseH = 0.2, seatH = 0.15, backT = 0.2;
+  legs4(g, w, d, legH, 0.08);
+  B(g, M.fabric, w, baseH, d, 0, legH, 0, 0.03);
+  if (armL) B(g, M.fabric, aw, 0.5, d, -w / 2 + aw / 2, legH, 0, 0.06);
+  if (armR) B(g, M.fabric, aw, 0.5, d, w / 2 - aw / 2, legH, 0, 0.06);
+  if (back) B(g, M.fabric, w, 0.6, backT, 0, legH, -d / 2 + backT / 2, 0.07);
+  const xl = -w / 2 + (armL ? aw : 0), xr = w / 2 - (armR ? aw : 0);
+  const zb = -d / 2 + (back ? backT : 0), zf = d / 2;
+  const iw = xr - xl, n = Math.max(1, Math.round(iw / 0.75)), cw = iw / n;
+  for (let i = 0; i < n; i++) {
+    const x = xl + cw * (i + 0.5);
+    B(g, M.fabricL, cw - 0.015, seatH, zf - zb - 0.01, x, legH + baseH, (zf + zb) / 2, 0.06);
+    if (back) {
+      const c = B(g, M.fabricL, cw - 0.03, 0.44, 0.18, x, legH + baseH + seatH - 0.03, zb + 0.11, 0.08);
+      c.rotation.x = -0.12;
+    }
+  }
+  if (o.pillows) {
+    const p1 = B(g, M.black, 0.42, 0.42, 0.13, xl + 0.32, 0.44, zb + 0.24, 0.06); p1.rotation.set(-0.3, 0.15, 0.12);
+    if (n > 1) { const p2 = B(g, M.linen, 0.42, 0.42, 0.13, xl + 0.78, 0.44, zb + 0.24, 0.06); p2.rotation.set(-0.3, -0.1, -0.08); }
+  }
+}
+function coffeeTable(g, w, d) {
+  B(g, M.wood, w, 0.04, d, 0, 0.34, 0, 0.015);
+  B(g, M.black, w - 0.12, 0.02, d - 0.12, 0, 0.12, 0, 0.005);
+  legs4(g, w, d, 0.34, 0.06, M.black, 0.015);
+  B(g, M.white, 0.22, 0.04, 0.3, -w / 4, 0.38, 0, 0.01);
+  B(g, M.greyD, 0.2, 0.03, 0.27, -w / 4, 0.42, 0, 0.01);
+  Cyl(g, M.ceramic, 0.07, 0.05, 0.16, w / 4, 0.38, 0.05, 20);
+}
+function sideTable(g, w, d) {
+  Cyl(g, M.wood, 0.25, 0.25, 0.03, 0, 0.52, 0, 36);
+  Cyl(g, M.black, 0.02, 0.02, 0.52, 0, 0, 0, 10);
+  Cyl(g, M.black, 0.16, 0.16, 0.015, 0, 0, 0, 28);
+  // 桌燈
+  Cyl(g, M.ceramic, 0.05, 0.07, 0.22, 0, 0.55, 0, 20);
+  Cyl(g, M.linen, 0.1, 0.13, 0.16, 0, 0.77, 0, 28);
+}
+function rug(g, w, d) { B(g, M.rug, w, 0.012, d, 0, 0.001, 0, 0.004); }
+function tvWall(g, w, d) {
+  const z0 = -d / 2;
+  const n = Math.floor(w / 0.075);
+  for (let i = 0; i < n; i++) B(g, M.wood, 0.045, 2.4, 0.03, -w / 2 + 0.04 + i * 0.075, 0, z0 + 0.015);
+  B(g, M.white, w - 0.4, 0.32, 0.38, 0, 0.18, z0 + 0.03 + 0.19, 0.008);
+  B(g, M.wood, w - 0.4, 0.02, 0.4, 0, 0.5, z0 + 0.03 + 0.2, 0.004);
+  for (let i = 1; i < 4; i++) B(g, M.groove, 0.006, 0.3, 0.005, -w / 2 + 0.2 + (w - 0.4) * i / 4, 0.19, z0 + 0.42);
+  B(g, M.gloss, 1.45, 0.84, 0.035, 0, 0.95, z0 + 0.06, 0.004);
+  for (const sx of [-1, 1]) B(g, M.black, 0.2, 0.34, 0.13, sx * 1.02, 1.0, z0 + 0.1, 0.02);
+  B(g, M.black, 0.22, 0.08, 0.2, 0.55, 0.52, z0 + 0.2, 0.01);
+}
+function featureWall(g, w, d) {
+  const z0 = -d / 2;
+  B(g, M.red, w, 2.4, 0.03, 0, 0, z0 + 0.015);
+  const cw = w - 0.5, cd = d - 0.05;
+  B(g, M.red, cw, 0.78, cd, 0, 0.12, z0 + 0.03 + cd / 2 - 0.015, 0.006);
+  B(g, M.wood, cw + 0.02, 0.03, cd + 0.02, 0, 0.9, z0 + 0.03 + cd / 2 - 0.015, 0.004);
+  for (let i = 1; i < 6; i++) B(g, M.cap, 0.006, 0.74, 0.005, -cw / 2 + cw * i / 6, 0.14, z0 + cd + 0.01);
+  B(g, M.wood, 1.6, 0.04, 0.24, 0.3, 1.55, z0 + 0.15, 0.006);
+  Cyl(g, M.ceramic, 0.06, 0.08, 0.28, -0.1, 0.93, z0 + 0.15, 20);
+  Cyl(g, M.black, 0.05, 0.05, 0.16, 0.25, 0.93, z0 + 0.15, 20);
+  B(g, M.linen, 0.3, 0.04, 0.2, 0.7, 1.59, z0 + 0.15, 0.01);
+}
+function table(g, w, d) {
+  B(g, M.wood, w, 0.04, d, 0, 0.71, 0, 0.012);
+  legs4(g, w, d, 0.71, 0.08, M.black, 0.022);
+}
+function chair(g, w, d) {
+  const sh = 0.45;
+  legs4(g, w, d, sh - 0.03, 0.04, M.wood, 0.017);
+  B(g, M.wood, w - 0.03, 0.03, d - 0.03, 0, sh - 0.03, 0, 0.01);
+  B(g, M.fabricL, w - 0.08, 0.035, d - 0.1, 0, sh, 0.02, 0.014);
+  for (const sx of [-1, 1]) Cyl(g, M.wood, 0.015, 0.015, 0.4, sx * (w / 2 - 0.04), sh, -d / 2 + 0.04, 8);
+  const bk = B(g, M.wood, w - 0.04, 0.13, 0.025, 0, sh + 0.25, -d / 2 + 0.04, 0.01); bk.rotation.x = 0.08;
+  B(g, M.wood, w - 0.08, 0.025, 0.02, 0, sh + 0.12, -d / 2 + 0.04, 0.005);
+}
+function pendant(g, w, d) {
+  for (const sx of [-1, 1]) Cyl(g, M.black, 0.003, 0.003, H - 1.95, sx * (w / 2 - 0.1), 1.95, 0, 6);
+  B(g, M.black, w, 0.04, 0.07, 0, 1.92, 0, 0.01);
+  B(g, M.led, w - 0.04, 0.006, 0.05, 0, 1.915, 0);
+}
+function counter(g, w, d, o) {
+  const ch = 0.85, tk = 0.1;
+  B(g, M.groove, w, tk, d - 0.12, 0, 0, -0.06);
+  B(g, M.white, w, ch - tk - 0.03, d - 0.04, 0, tk, -0.02, 0.003);
+  B(g, M.quartz, w, 0.03, d, 0, ch - 0.03, 0, 0.003);
+  const nd = Math.round(w / 0.6);
+  for (let i = 1; i < nd; i++) B(g, M.groove, 0.005, ch - tk - 0.06, 0.005, -w / 2 + w * i / nd, tk + 0.01, d / 2 - 0.02);
+  B(g, M.black, w, 0.012, 0.012, 0, ch - 0.09, d / 2 - 0.015);
+  // 水槽
+  B(g, M.sinkM, 0.58, 0.006, 0.42, o.sinkX, ch - 0.002, 0.03);
+  B(g, M.steel, 0.52, 0.004, 0.36, o.sinkX, ch + 0.001, 0.03);
+  Cyl(g, M.black, 0.018, 0.022, 0.32, o.sinkX, ch, -d / 2 + 0.07, 12);
+  B(g, M.black, 0.025, 0.025, 0.2, o.sinkX, ch + 0.3, -d / 2 + 0.16, 0.008);
+  // 爐台
+  B(g, M.gloss, 0.76, 0.008, 0.5, o.hobX, ch, 0.0, 0.003);
+  for (const sx of [-1, 1]) {
+    const t = mk(new THREE.TorusGeometry(0.09, 0.007, 8, 32), M.steel, g);
+    t.rotation.x = -Math.PI / 2; t.position.set(o.hobX + sx * 0.19, ch + 0.012, 0);
+    const t2 = mk(new THREE.TorusGeometry(0.045, 0.006, 8, 24), M.steel, g);
+    t2.rotation.x = -Math.PI / 2; t2.position.set(o.hobX + sx * 0.19, ch + 0.012, 0);
+  }
+  // 砧板、器皿
+  B(g, M.wood, 0.4, 0.02, 0.28, o.sinkX + 0.6, ch, 0.0, 0.006);
+  Cyl(g, M.ceramic, 0.06, 0.05, 0.12, o.sinkX + 0.98, ch, -0.1, 18);
+}
+function upperCab(g, w, d) {
+  B(g, M.white, w, 0.9, d, 0, 1.5, 0, 0.003);
+  const n = Math.round(w / 0.45);
+  for (let i = 1; i < n; i++) B(g, M.groove, 0.005, 0.88, 0.005, -w / 2 + w * i / n, 1.51, d / 2);
+  B(g, M.led, w - 0.04, 0.008, 0.02, 0, 1.49, d / 2 - 0.06);
+}
+function hood(g, w, d) {
+  B(g, M.steel, w, 0.1, d, 0, 1.62, 0, 0.01);
+  B(g, M.steel, 0.3, H - 1.72, 0.26, 0, 1.72, -d / 2 + 0.13);
+}
+function fridge(g, w, d) {
+  B(g, M.steel, w - 0.02, 1.82, d - 0.03, 0, 0, -0.015, 0.02);
+  B(g, M.groove, w - 0.04, 0.008, 0.01, 0, 1.15, d / 2 - 0.01);
+  for (const [y, h] of [[1.22, 0.5], [0.55, 0.5]]) B(g, M.black, 0.022, h, 0.03, w / 2 - 0.08, y, d / 2 + 0.005, 0.008);
+}
+function tallCab(g, w, d, o) {
+  const h = o.h || 2.4, mat = o.mat || M.white;
+  B(g, mat, w, h, d, 0, 0, 0, 0.004);
+  if (o.niche) {
+    B(g, M.wood, w - 0.06, 0.6, 0.01, 0, 0.95, d / 2);
+    B(g, M.black, w - 0.12, 0.3, 0.02, 0, 1.15, d / 2 + 0.005, 0.01);
+    B(g, M.steel, w - 0.2, 0.2, 0.02, 0, 0.97, d / 2 + 0.005, 0.01);
+  }
+  for (const y of [0.9, 1.6]) B(g, M.groove, w - 0.02, 0.005, 0.005, 0, y, d / 2 + 0.002);
+}
+function wardrobe(g, w, d, o) {
+  const h = o.h || 2.4, mat = o.mat || M.white;
+  B(g, M.groove, w - 0.04, 0.08, d - 0.08, 0, 0, -0.04);
+  B(g, mat, w, h - 0.08, d - 0.02, 0, 0.08, -0.01, 0.004);
+  const n = Math.max(1, Math.round(w / 0.5)), dw = w / n;
+  for (let i = 1; i < n; i++) B(g, M.groove, 0.006, h - 0.12, 0.006, -w / 2 + i * dw, 0.1, d / 2 - 0.01);
+  for (let i = 0; i < n; i += 2) {
+    const x = -w / 2 + (i + 1) * dw;
+    if (x < w / 2 - 0.01) for (const s of [-1, 1]) B(g, M.black, 0.016, 0.5, 0.02, x + s * 0.04, 0.95, d / 2);
+  }
+}
+function shoeCab(g, w, d, o) {
+  const h = o.h || 2.6, gap = 0.15, lower = 0.9, nich = 0.32;
+  B(g, M.wood, w, lower, d, 0, gap, 0, 0.004);
+  B(g, M.wood, w, nich, 0.03, 0, gap + lower, -d / 2 + 0.015);
+  B(g, M.led, w - 0.04, 0.008, 0.015, 0, gap + lower + nich - 0.02, -d / 2 + 0.06);
+  B(g, M.wood, w, h - gap - lower - nich, d, 0, gap + lower + nich, 0, 0.004);
+  const n = Math.max(1, Math.round(w / 0.45));
+  for (let i = 1; i < n; i++) {
+    const x = -w / 2 + w * i / n;
+    B(g, M.groove, 0.005, lower - 0.02, 0.005, x, gap + 0.01, d / 2);
+    B(g, M.groove, 0.005, h - gap - lower - nich - 0.02, 0.005, x, gap + lower + nich + 0.01, d / 2);
+  }
+  Cyl(g, M.ceramic, 0.05, 0.06, 0.18, w / 4, gap + lower, 0, 16);
+  B(g, M.black, 0.16, 0.02, 0.1, -w / 4, gap + lower, 0, 0.005);
+}
+function bed(g, w, d, o) {
+  legs4(g, w, d, 0.08, 0.1);
+  B(g, M.wood, w, 0.22, d - 0.06, 0, 0.08, 0.03, 0.02);
+  B(g, M.linen, w - 0.06, 0.2, d - 0.14, 0, 0.3, 0.04, 0.06);
+  const top = 0.5;
+  B(g, M.fabric, w + 0.08, 1.05, 0.1, 0, 0, -d / 2 + 0.05, 0.05);
+  const dl = d * 0.7;
+  B(g, M.duvet, w + 0.04, 0.08, dl, 0, top - 0.03, d / 2 - dl / 2 + 0.02, 0.04);
+  B(g, M.linen, w + 0.04, 0.09, 0.2, 0, top - 0.03, d / 2 - dl + 0.1, 0.045);
+  B(g, M.greyD, w + 0.06, 0.085, 0.38, 0, top - 0.025, d / 2 - 0.25, 0.035);
+  const n = o.single ? 1 : 2, pw = (w - 0.16) / n;
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + 0.08 + pw * (i + 0.5);
+    const p = B(g, M.linen, pw - 0.06, 0.15, 0.4, x, top - 0.02, -d / 2 + 0.36, 0.07); p.rotation.x = -0.18;
+  }
+  if (!o.single) { const p = B(g, M.black, 0.4, 0.3, 0.1, 0, top + 0.02, -d / 2 + 0.6, 0.05); p.rotation.x = -0.35; }
+}
+function nightstand(g, w, d) {
+  B(g, M.wood, w, 0.42, d, 0, 0.1, 0, 0.01);
+  Cyl(g, M.black, 0.012, 0.012, 0.1, -w / 2 + 0.05, 0, 0, 8); Cyl(g, M.black, 0.012, 0.012, 0.1, w / 2 - 0.05, 0, 0, 8);
+  B(g, M.groove, w - 0.04, 0.005, 0.005, 0, 0.36, d / 2);
+  Cyl(g, M.ceramic, 0.05, 0.07, 0.2, 0, 0.52, -0.02, 20);
+  Cyl(g, M.linen, 0.1, 0.13, 0.17, 0, 0.72, -0.02, 28);
+}
+function piano(g, w, d) {
+  const bd = 0.32, z0 = -d / 2;
+  B(g, M.gloss, w, 1.25, bd, 0, 0, z0 + bd / 2, 0.01);
+  B(g, M.gloss, w + 0.02, 0.03, bd + 0.03, 0, 1.25, z0 + bd / 2, 0.006);
+  for (const sx of [-1, 1]) B(g, M.gloss, 0.05, 0.36, d - bd, sx * (w / 2 - 0.025), 0.62, z0 + bd + (d - bd) / 2, 0.005);
+  B(g, M.gloss, w, 0.1, d - bd, 0, 0.62, z0 + bd + (d - bd) / 2, 0.005);
+  for (const sx of [-1, 1]) Cyl(g, M.gloss, 0.03, 0.025, 0.62, sx * (w / 2 - 0.06), 0, d / 2 - 0.05, 16);
+  const kw = w - 0.12;
+  B(g, M.keyW, kw, 0.02, 0.15, 0, 0.72, d / 2 - 0.09, 0.002);
+  const n = 52, wk = kw / n;
+  for (let i = 0; i < n - 1; i++) {
+    if ([0, 2, 3, 5, 6].includes(i % 7)) B(g, M.gloss, wk * 0.55, 0.018, 0.09, -kw / 2 + wk * (i + 1), 0.738, d / 2 - 0.12);
+    else B(g, M.groove, 0.002, 0.021, 0.15, -kw / 2 + wk * (i + 1), 0.72, d / 2 - 0.09);
+  }
+  B(g, M.gloss, w - 0.1, 0.2, 0.02, 0, 0.96, z0 + bd + 0.02, 0.004);
+}
+function pianoBench(g, w, d) {
+  B(g, M.black, w, 0.07, d, 0, 0.42, 0, 0.025);
+  legs4(g, w, d, 0.42, 0.04, M.gloss, 0.02);
+}
+function desk(g, w, d, o) {
+  B(g, M.wood, w, 0.035, d, 0, 0.715, 0, 0.008);
+  for (const sx of [-1, 1]) B(g, M.black, 0.035, 0.715, d - 0.08, sx * (w / 2 - 0.05), 0, 0);
+  B(g, M.black, 0.2, 0.01, 0.16, 0, 0.75, -d / 2 + 0.15, 0.004);
+  B(g, M.black, 0.03, 0.2, 0.03, 0, 0.75, -d / 2 + 0.12);
+  B(g, M.gloss, 0.62, 0.37, 0.025, 0, 0.88, -d / 2 + 0.13, 0.008);
+  B(g, M.white, 0.42, 0.015, 0.13, 0, 0.75, 0.05, 0.004);
+  B(g, M.white, 0.06, 0.02, 0.1, 0.3, 0.75, 0.06, 0.008);
+  if (o.lamp) { Cyl(g, M.black, 0.07, 0.07, 0.015, -w / 2 + 0.18, 0.75, -d / 2 + 0.15); Cyl(g, M.black, 0.008, 0.008, 0.42, -w / 2 + 0.18, 0.76, -d / 2 + 0.15, 6); B(g, M.black, 0.2, 0.03, 0.05, -w / 2 + 0.26, 1.16, -d / 2 + 0.15, 0.01); }
+}
+function officeChair(g, w, d) {
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2, leg = B(g, M.black, 0.3, 0.03, 0.04, Math.cos(a) * 0.15, 0.04, Math.sin(a) * 0.15, 0.01);
+    leg.rotation.y = -a;
+    const wh = mk(new THREE.SphereGeometry(0.025, 10, 8), M.black, g); wh.position.set(Math.cos(a) * 0.29, 0.025, Math.sin(a) * 0.29);
+  }
+  Cyl(g, M.steel, 0.025, 0.025, 0.32, 0, 0.07, 0, 12);
+  B(g, M.fabric, 0.48, 0.07, 0.46, 0, 0.4, 0.02, 0.03);
+  const bk = B(g, M.black, 0.44, 0.5, 0.04, 0, 0.52, -0.22, 0.03); bk.rotation.x = 0.1;
+  for (const sx of [-1, 1]) B(g, M.black, 0.04, 0.03, 0.26, sx * 0.25, 0.63, 0, 0.01);
+}
+function wallBed(g, w, d, o) {
+  const h = o.h || 2.2;
+  B(g, M.wood, w, h, d, 0, 0, 0, 0.004);
+  B(g, M.white, w - 0.12, h - 0.3, 0.012, 0, 0.12, d / 2 + 0.004, 0.004);
+  B(g, M.groove, w - 0.12, 0.005, 0.005, 0, 0.12 + (h - 0.3) / 2, d / 2 + 0.011);
+  B(g, M.black, w * 0.45, 0.02, 0.025, 0, h - 0.32, d / 2 + 0.015, 0.006);
+}
+function shelf(g, w, d, o) {
+  const h = o.h || 2.2, mat = o.mat || M.white;
+  B(g, mat, w, h, 0.015, 0, 0, -d / 2 + 0.008);
+  for (const sx of [-1, 1]) B(g, mat, 0.025, h, d, sx * (w / 2 - 0.0125), 0, 0);
+  const rows = Math.floor(h / 0.36), cols = [0xe8e4dc, 0x9a9590, 0x2a2a2a, 0xc9b79c, 0xd9d4cc, 0x6e6a66, 0x7a2e2e];
+  for (let r = 0; r <= rows; r++) {
+    const y = Math.min(r * 0.36, h - 0.025);
+    B(g, mat, w - 0.05, 0.025, d - 0.015, 0, y, 0.008);
+    if (r < rows && o.books !== false) {
+      let x = -w / 2 + 0.04;
+      while (x < w / 2 - 0.12) {
+        const bw = 0.025 + rnd() * 0.03, bh = 0.2 + rnd() * 0.1;
+        if (rnd() < 0.15) { x += 0.1; continue; }
+        const m = std({ color: cols[Math.floor(rnd() * (rnd() < 0.9 ? 6 : 7))], roughness: 0.8 });
+        B(g, m, bw, bh, d * 0.7, x + bw / 2, y + 0.025, 0, 0.003);
+        x += bw + 0.004;
+      }
+    }
+  }
+}
+function rack(g, w, d) {
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(g, M.black, 0.03, 2.2, 0.03, sx * (w / 2 - 0.015), 0, sz * (d / 2 - 0.015));
+  for (const y of [0.1, 0.6, 1.1, 1.6, 2.1]) {
+    B(g, M.wood, w, 0.025, d, 0, y, 0);
+    let x = -w / 2 + 0.05;
+    while (x < w / 2 - 0.3) {
+      const bw = 0.25 + rnd() * 0.15, bh = 0.18 + rnd() * 0.18;
+      B(g, rnd() < 0.5 ? M.white : M.fabricL, bw, bh, d * 0.8, x + bw / 2, y + 0.025, 0, 0.01);
+      x += bw + 0.05;
+    }
+  }
+}
+function vanityDesk(g, w, d) {
+  B(g, M.wood, w, 0.03, d, 0, 0.72, 0, 0.006);
+  B(g, M.wood, w, 0.12, d - 0.04, 0, 0.6, -0.02, 0.004);
+  for (const sx of [-1, 1]) Cyl(g, M.black, 0.012, 0.012, 0.6, sx * (w / 2 - 0.04), 0, d / 2 - 0.05, 8);
+  B(g, M.mirror, w * 0.8, 0.7, 0.015, 0, 0.9, -d / 2 + 0.01, 0.006);
+  Cyl(g, M.fabricL, 0.17, 0.17, 0.08, 0, 0.38, d / 2 + 0.25, 24);
+  Cyl(g, M.black, 0.015, 0.015, 0.38, 0, 0, d / 2 + 0.25, 8);
+}
+function toilet(g, w, d) {
+  B(g, M.ceramic, w * 0.95, 0.38, 0.18, 0, 0.4, -d / 2 + 0.09, 0.04);
+  const base = mk(new THREE.CylinderGeometry(0.17, 0.13, 0.39, 28), M.ceramic, g);
+  base.scale.z = 1.35; base.position.set(0, 0.195, -d / 2 + 0.17 + 0.23);
+  const seat = mk(new THREE.CylinderGeometry(0.185, 0.185, 0.03, 28), M.ceramic, g);
+  seat.scale.z = 1.3; seat.position.set(0, 0.405, -d / 2 + 0.17 + 0.23);
+  B(g, M.steel, 0.06, 0.01, 0.03, 0, 0.78, -d / 2 + 0.09, 0.004);
+}
+function vanity(g, w, d) {
+  B(g, M.wood, w, 0.4, d - 0.05, 0, 0.42, -0.025, 0.006);
+  B(g, M.quartz, w, 0.025, d, 0, 0.82, 0, 0.004);
+  const b = mk(new THREE.CylinderGeometry(0.2, 0.14, 0.13, 32), M.ceramic, g);
+  b.scale.z = 0.8; b.position.set(0, 0.845 + 0.065, 0.03);
+  const inner = mk(new THREE.CircleGeometry(0.18, 32), M.quartz, g, false);
+  inner.rotation.x = -Math.PI / 2; inner.scale.y = 0.8; inner.position.set(0, 0.976, 0.03);
+  Cyl(g, M.black, 0.014, 0.016, 0.26, 0, 0.845, -d / 2 + 0.06, 10);
+  B(g, M.black, 0.02, 0.02, 0.14, 0, 1.08, -d / 2 + 0.12, 0.006);
+  B(g, M.mirror, w * 0.9, 0.75, 0.02, 0, 1.15, -d / 2 + 0.01, 0.01);
+  B(g, M.led, w * 0.9, 0.01, 0.015, 0, 1.13, -d / 2 + 0.03);
+}
+function shower(g, w, d, o) {
+  B(g, M.quartz, w, 0.03, d, 0, 0, 0, 0.006);
+  Cyl(g, M.black, 0.04, 0.04, 0.004, 0, 0.03, 0, 16);
+  const gl = (pw, x, z, rot) => { const m = B(g, M.glass, pw, 2.0, 0.01, x, 0.03, z); m.castShadow = false; m.rotation.y = rot; };
+  gl(w * 0.55, -w / 2 + w * 0.275, d / 2 - 0.005, 0);
+  B(g, M.black, w * 0.55, 0.02, 0.02, -w / 2 + w * 0.275, 2.03, d / 2 - 0.005);
+  if (o.side) gl(d - 0.02, -w / 2 + 0.005, 0, Math.PI / 2);
+  B(g, M.black, 0.02, 0.02, 0.32, w / 4, 2.08, -d / 2 + 0.16);
+  Cyl(g, M.black, 0.12, 0.12, 0.012, w / 4, 2.06, -d / 2 + 0.3, 28);
+  Cyl(g, M.black, 0.014, 0.014, 1.0, w / 4, 1.08, -d / 2 + 0.02, 8);
+  Cyl(g, M.black, 0.035, 0.035, 0.06, w / 4, 1.0, -d / 2 + 0.03, 16);
+}
+function tub(g, w, d) {
+  const h = 0.55, t = 0.07;
+  B(g, M.ceramic, w, 0.12, d, 0, 0, 0, 0.03);
+  B(g, M.ceramic, w, h, t, 0, 0, d / 2 - t / 2, 0.03);
+  B(g, M.ceramic, w, h, t, 0, 0, -d / 2 + t / 2, 0.03);
+  B(g, M.ceramic, t, h, d, w / 2 - t / 2, 0, 0, 0.03);
+  B(g, M.ceramic, t, h, d, -w / 2 + t / 2, 0, 0, 0.03);
+  Cyl(g, M.black, 0.015, 0.015, 0.25, -w / 2 + 0.035, h, 0, 8);
+  B(g, M.black, 0.16, 0.02, 0.02, -w / 2 + 0.11, h + 0.23, 0, 0.006);
+}
+function washer(g, w, d) {
+  B(g, M.white, w, 0.85, d, 0, 0, 0, 0.03);
+  const r = mk(new THREE.TorusGeometry(0.17, 0.025, 12, 36), M.steel, g); r.position.set(0, 0.42, d / 2 + 0.01);
+  const c = mk(new THREE.CircleGeometry(0.16, 36), std({ color: 0x2b3238, roughness: 0.1, metalness: 0.3 }), g, false);
+  c.position.set(0, 0.42, d / 2 + 0.012);
+  B(g, M.fabricL, w - 0.06, 0.08, 0.01, 0, 0.74, d / 2, 0.004);
+  Cyl(g, M.black, 0.025, 0.025, 0.01, w / 4, 0.78, d / 2 + 0.008).rotation.x = Math.PI / 2;
+}
+function heater(g, w, d) {
+  Cyl(g, M.white, 0.2, 0.2, 0.85, 0, 0.9, 0, 32);
+  Cyl(g, M.steel, 0.01, 0.01, 0.4, -0.08, 0.5, 0, 6); Cyl(g, M.steel, 0.01, 0.01, 0.4, 0.08, 0.5, 0, 6);
+}
+function plant(g, w, d, o) {
+  const s = o.s || 1;
+  Cyl(g, M.pot, 0.16 * s, 0.12 * s, 0.34 * s, 0, 0, 0, 24);
+  for (let i = 0; i < 9; i++) {
+    const a = rnd() * 6.28, r = rnd() * 0.12 * s;
+    const lf = mk(new THREE.IcosahedronGeometry(0.13 * s + rnd() * 0.07 * s, 1), rnd() < 0.5 ? M.green : M.greenD, g);
+    lf.position.set(Math.cos(a) * r, (0.45 + rnd() * 0.5) * s, Math.sin(a) * r);
+    lf.scale.y = 1.3;
+  }
+}
+function floorLamp(g) {
+  Cyl(g, M.black, 0.14, 0.14, 0.02, 0, 0, 0, 24);
+  Cyl(g, M.black, 0.012, 0.012, 1.45, 0, 0.02, 0, 8);
+  Cyl(g, M.linen, 0.17, 0.2, 0.26, 0, 1.4, 0, 28);
+}
+
+/* --- 家具配置（依座標表；圖面未標註者為估算） --- */
+// 玄關
+place(shoeCab, [6.46, 6.85, 0.77, 2.87], 'W', { h: 2.6 });
+// 客廳
+place(rug, [7.55, 10.55, 1.45, 3.55], 'S');
+place(tvWall, [6.85, 10.07, 4.22, 4.63], 'S');
+place(sofa, [7.99, 10.97, 0.71, 1.70], 'N', { armL: false, armR: true, pillows: true });
+place(sofa, [10.07, 10.97, 1.70, 2.85], 'W', { armL: true, armR: false });
+place(sofa, [7.03, 7.83, 1.90, 2.75], 'E', { pillows: false });
+place(coffeeTable, [8.22, 9.65, 2.20, 2.85], 'S');
+place(sideTable, [6.97, 7.69, 0.77, 1.31], 'S');
+place(floorLamp, [10.85, 11.15, 0.6, 0.9], 'S');
+place(plant, [10.85, 11.2, 3.9, 4.25], 'S', { s: 1.4 });
+// 餐廳
+place(featureWall, [0.48, 4.20, 4.92, 5.26], 'S');
+place(table, [2.07, 2.92, 3.00, 4.80], 'S');
+for (const y of [3.35, 3.90, 4.45]) {
+  place(chair, [1.55, 2.00, y - 0.225, y + 0.225], 'E');
+  place(chair, [2.99, 3.44, y - 0.225, y + 0.225], 'W');
+}
+place(pendant, [1.95, 3.05, 3.85, 3.95], 'E');
+place(tallCab, [4.29, 4.83, 3.44, 4.57], 'W', { niche: true });
+// 廚房
+{
+  const cx = (0.89 + 3.50) / 2;
+  place(counter, [0.89, 3.50, 0.475, 1.075], 'N', { hobX: cx - 1.37, sinkX: cx - 2.86 });
+}
+place(fridge, [3.52, 4.11, 0.475, 1.15], 'N');
+place(upperCab, [1.85, 3.50, 0.475, 0.825], 'N');
+place(hood, [0.95, 1.79, 0.475, 0.975], 'N');
+// 工作陽台
+place(washer, [-0.32, 0.18, 2.61, 3.21], 'E');
+place(heater, [-0.66, -0.24, 0.89, 1.31], 'E');
+// 主臥
+place(rug, [1.25, 3.0, 7.95, 10.25], 'S');
+place(bed, [1.55, 3.40, 8.37, 9.86], 'W');
+place(nightstand, [3.00, 3.40, 9.90, 10.30], 'W');
+place(nightstand, [3.00, 3.40, 7.95, 8.33], 'W');
+place(sofa, [0.60, 1.40, 7.05, 7.85], 'E');
+place(plant, [0.55, 0.85, 9.95, 10.3], 'S');
+// 更衣室
+place(wardrobe, [0.54, 2.92, 5.40, 5.97], 'N', { h: 2.4 });
+place(vanityDesk, [0.48, 0.93, 6.05, 6.75], 'E');
+// 練琴空間
+place(piano, [3.16, 4.59, 5.46, 6.00], 'N');
+place(pianoBench, [3.60, 4.20, 6.05, 6.40], 'N');
+// 儲藏室
+place(rack, [6.02, 7.09, 4.75, 5.30], 'N');
+place(rack, [6.02, 6.45, 5.40, 6.80], 'E');
+// 女兒房
+place(bed, [9.59, 10.49, 4.75, 6.77], 'S', { single: true });
+place(wardrobe, [7.21, 8.05, 4.75, 5.35], 'N');
+place(desk, [8.10, 9.54, 4.75, 5.35], 'N', { lamp: true });
+place(officeChair, [8.55, 9.05, 5.40, 5.95], 'S');
+place(wardrobe, [8.35, 9.50, 6.20, 6.84], 'S');
+// 書房兼客房
+place(wallBed, [7.21, 7.66, 8.70, 10.30], 'E', { h: 2.2 });
+place(shelf, [7.21, 7.57, 7.96, 8.70], 'E', { h: 2.2 });
+place(shelf, [9.0, 10.2, 10.07, 10.42], 'S', { h: 0.9, mat: M.wood });
+place(desk, [9.35, 10.10, 8.70, 10.00], 'E', { lamp: true });
+place(officeChair, [10.15, 10.65, 9.10, 9.60], 'W');
+place(sofa, [10.25, 11.20, 7.07, 7.96], 'W');
+// 主臥衛浴
+place(toilet, [3.70, 4.10, 9.60, 10.30], 'S');
+place(shower, [4.30, 5.45, 8.95, 9.70], 'S', { side: true });
+place(tub, [4.35, 5.48, 7.97, 8.70], 'N');
+place(vanity, [3.55, 4.05, 8.80, 9.40], 'E');
+// 公共衛浴
+place(shower, [5.62, 7.07, 9.62, 10.42], 'S');
+place(toilet, [6.38, 7.09, 8.85, 9.30], 'W');
+place(vanity, [6.55, 7.09, 8.00, 8.60], 'W');
+// 陽台植栽
+place(plant, [-0.55, -0.15, 9.5, 9.9], 'S');
+place(plant, [11.9, 12.3, 9.5, 9.9], 'S', { s: 1.2 });
+place(plant, [11.9, 12.3, 1.0, 1.4], 'S', { s: 1.2 });
+
+/* ================= 空間標示（名稱＋面積） ================= */
+const ROOMS = [
+  ['主臥房', [[0.40, 3.49, 6.90, 10.50], [3.49, 4.83, 6.90, 7.90]]],
+  ['主臥衛浴', [[3.49, 5.54, 7.90, 10.50]]],
+  ['公共衛浴', [[5.54, 7.15, 7.90, 10.50]]],
+  ['書房兼客房', [[7.15, 11.40, 7.90, 10.50], [8.15, 11.40, 6.90, 7.90]]],
+  ['走道', [[4.83, 5.96, 2.90, 6.90], [4.83, 8.15, 6.90, 7.90]]],
+  ['更衣室', [[0.40, 2.94, 5.32, 6.90]]],
+  ['練琴空間', [[2.94, 4.83, 5.32, 6.90]]],
+  ['儲藏室', [[5.96, 7.15, 4.69, 6.90]]],
+  ['女兒房', [[7.15, 11.40, 4.69, 6.90]]],
+  ['餐廳', [[0.40, 4.83, 2.38, 5.32]]],
+  ['廚房', [[0.40, 4.83, 0.40, 2.38]]],
+  ['玄關', [[4.83, 6.46, 0.40, 2.90]]],
+  ['客廳', [[6.46, 11.40, 0.40, 4.69]]],
+  ['陽台', [BALC[0]]], ['陽台', [BALC[1]]], ['工作陽台', [BALC[2]]], ['陽台', [BALC[3]]],
+];
+const labels = new THREE.Group(); scene.add(labels);
+for (const [name, rects] of ROOMS) {
+  const area = rects.reduce((s, [x0, x1, y0, y1]) => s + (x1 - x0) * (y1 - y0), 0);
+  const [x0, x1, y0, y1] = rects[0];
+  const div = document.createElement('div');
+  div.className = 'lbl';
+  div.innerHTML = `<b>${name}</b><span>${area.toFixed(1)} m²・${(area / 3.3058).toFixed(1)} 坪</span>`;
+  const o = new CSS2DObject(div);
+  o.position.set((x0 + x1) / 2, 1.45, -(y0 + y1) / 2);
+  labels.add(o);
+}
+{
+  const n = document.createElement('div'); n.className = 'north'; n.innerHTML = '▲<br>N';
+  const o = new CSS2DObject(n); o.position.set(CX, 0.1, -11.7); labels.add(o);
+}
+
+/* ================= 視角與按鈕 ================= */
+const TARGET0 = new THREE.Vector3(CX, 0, -CY);
+const POS0 = new THREE.Vector3(CX + 8.5, 13.5, -CY + 12);
+camera.position.copy(POS0); controls.target.copy(TARGET0); controls.update();
+
+let anim = null;
+function flyTo(pos, tgt, dur = 900) {
+  anim = { p0: camera.position.clone(), t0: controls.target.clone(), pos, tgt, st: performance.now(), dur };
+}
+const $ = id => document.getElementById(id);
+$('bReset').onclick = () => flyTo(POS0.clone(), TARGET0.clone());
+$('bTop').onclick = () => {
+  const t = controls.target.clone(); t.y = 0;
+  flyTo(new THREE.Vector3(t.x, 22, t.z + 0.01), t);
+};
+$('bPersp').onclick = () => {
+  const off = camera.position.clone().sub(controls.target);
+  const sp = new THREE.Spherical().setFromVector3(off);
+  if (sp.phi < 0.25) sp.theta = new THREE.Spherical().setFromVector3(POS0.clone().sub(TARGET0)).theta;
+  sp.phi = 1.0;
+  sp.radius = THREE.MathUtils.clamp(sp.radius, 9, 22);
+  flyTo(controls.target.clone().add(new THREE.Vector3().setFromSpherical(sp)), controls.target.clone());
+};
+function setCut(v) {
+  cutMode = v; buildArch();
+  $('bCut').classList.toggle('on', v); $('bFull').classList.toggle('on', !v);
+}
+$('bCut').onclick = () => setCut(true);
+$('bFull').onclick = () => setCut(false);
+$('bFurn').onclick = () => {
+  furn.visible = !furn.visible;
+  $('bFurn').classList.toggle('on', furn.visible);
+  $('bFurn').textContent = '家具：' + (furn.visible ? '顯示' : '隱藏');
+};
+$('bLbl').onclick = () => {
+  labels.visible = !labels.visible;
+  labels.traverse(o => { if (o.element) o.element.style.display = labels.visible ? '' : 'none'; });
+  $('bLbl').classList.toggle('on', labels.visible);
+  $('bLbl').textContent = '標示：' + (labels.visible ? '顯示' : '隱藏');
+};
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop(now => {
+  if (anim) {
+    const k = Math.min(1, (now - anim.st) / anim.dur);
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    camera.position.lerpVectors(anim.p0, anim.pos, e);
+    controls.target.lerpVectors(anim.t0, anim.tgt, e);
+    if (k >= 1) anim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+});
+window.__ready = true;
+</script>
+</body>
+</html>
