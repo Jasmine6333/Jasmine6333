@@ -902,6 +902,7 @@ renderer.setAnimationLoop(now => {
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
 });
+window.__api = { THREE, scene, camera, controls, setCut, labels, furn, mk, M };
 window.__ready = true;
 </script>
 </body>
