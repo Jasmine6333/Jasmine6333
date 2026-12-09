@@ -1,0 +1,399 @@
+{
+ "meta": {
+  "id": "C-201",
+  "title": "C-201 住宅",
+  "date": "2026.12",
+  "designer": "室內設計提案",
+  "modelUrl": "https://claude.ai/artifact/JLqz9VVivKnYuy5wzeSghv",
+  "brief": "三房兩衛＋練琴空間。業主需求：簡約風、多一點收納、喜歡溫暖木質感。"
+ },
+ "style": {
+  "name": "現代簡約．淺橡木 × 暖白",
+  "keywords": ["現代簡約", "淺橡木地板", "暖白牆面", "暗紅點綴"],
+  "wall": "#f1ebe1",
+  "floor": {
+   "h": 32,
+   "s": 38,
+   "l": 62,
+   "plank": 0.2
+  },
+  "wood": "#cfb48d",
+  "white": "#f7f6f3",
+  "fabric": "#b9b5ae",
+  "fabricLight": "#cfcbc4",
+  "accent": "#7a2e2e",
+  "stone": "#d5d4d0",
+  "counter": "#e9e8e4",
+  "metal": "#232323",
+  "background": "#e2ded8",
+  "exposure": 0.82,
+  "renderStyle": "modern minimalist. Warm white matte walls, light oak plank floor with natural grain, furniture in white, light grey and light oak with black accents, one deep burgundy accent wall in the dining room",
+  "lighting": "early evening, warm golden-hour sunlight entering low through the windows, dusk sky outside, warm 2700K interior lights switched on, soft realistic shadows, cozy calm atmosphere",
+  "deck": {
+   "font": "Microsoft JhengHei",
+   "colors": {
+    "dk1": "3A3633",
+    "lt1": "F7F4EF",
+    "dk2": "6E665F",
+    "lt2": "EDE6DB",
+    "accent1": "C9A77C",
+    "accent2": "9C7A4E",
+    "accent3": "7A2E2E",
+    "accent4": "F1EBE1",
+    "accent5": "E3E2DE",
+    "accent6": "D4B48C",
+    "hlink": "9C7A4E",
+    "folHlink": "6E665F"
+   }
+  }
+ },
+ "building": {
+  "extent": [0, 11.8, 0, 10.9],
+  "height": 3.3,
+  "cut": 1.2,
+  "columnSize": 0.8,
+  "note": "外牆 RC 0.15 置中於柱中心線；柱 80×80；樓高 3.5、版厚 0.2"
+ },
+ "columns": [[0, 0], [4.2, 0], [11.0, 0], [0, 4.6], [4.2, 4.6], [11.0, 4.6], [0, 10.1], [4.2, 10.1], [11.0, 10.1]],
+ "shafts": [[4.755, 5.55, 9.75, 10.5], [10.65, 11.4, 5.4, 5.95], [0.4, 0.845, 0.475, 1.4]],
+ "balconies": [
+   {"rect": [-0.725, 0.325, 6.95, 10.1], "open": "E"},
+   {"rect": [11.475, 12.525, 6.95, 10.1], "open": "W"},
+   {"rect": [-0.725, 0.325, 0.6, 4.75], "open": "E"},
+   {"rect": [11.475, 12.525, 0.6, 4.75], "open": "W"}
+ ],
+ "openingTypes": {
+  "W1": {
+   "sill": 0.6,
+   "h": 1.8,
+   "glass": true,
+   "panels": 2,
+   "transom": 0.4
+  },
+  "W2": {
+   "sill": 1.0,
+   "h": 1.4,
+   "glass": true,
+   "panels": 2
+  },
+  "W3": {
+   "sill": 1.0,
+   "h": 1.4,
+   "glass": true,
+   "panels": 1
+  },
+  "W4": {
+   "sill": 1.0,
+   "h": 1.4,
+   "glass": true,
+   "panels": 1
+  },
+  "DW1": {
+   "sill": 0.1,
+   "h": 2.3,
+   "glass": true,
+   "panels": 3
+  },
+  "DW2": {
+   "sill": 0.1,
+   "h": 2.3,
+   "glass": true,
+   "panels": 2
+  },
+  "D1": {
+   "sill": 0,
+   "h": 2.2
+  },
+  "D2": {
+   "sill": 0.1,
+   "h": 2.1,
+   "glass": true,
+   "panels": 1
+  },
+  "d": {
+   "sill": 0,
+   "h": 2.1
+  }
+ },
+ "walls": [
+   {"id": "EW-S1", "a": [0.8, 0.4], "b": [4.2, 0.4], "t": 0.15},
+   {"id": "EW-S2", "a": [5.0, 0.4], "b": [11.0, 0.4], "t": 0.15, "ops": [["D1", 5.15, 6.35]]},
+   {"id": "EW-N1", "a": [0.8, 10.5], "b": [4.2, 10.5], "t": 0.15, "ops": [["W1", 1.8, 3.2]]},
+   {"id": "EW-N2", "a": [5.0, 10.5], "b": [11.0, 10.5], "t": 0.15, "ops": [["W3", 5.55, 6.25], ["W1", 8.1, 9.5]]},
+   {"id": "EW-W1", "a": [0.4, 0.8], "b": [0.4, 4.6], "t": 0.15, "ops": [["D2", 1.4, 2.4], ["W2", 3.2, 4.6]]},
+   {"id": "EW-W2", "a": [0.4, 5.4], "b": [0.4, 10.1], "t": 0.15, "ops": [["DW2", 7.7, 9.3]]},
+   {"id": "EW-E1", "a": [11.4, 0.8], "b": [11.4, 4.6], "t": 0.15, "ops": [["DW1", 1.1, 4.3]]},
+   {"id": "EW-E2", "a": [11.4, 5.4], "b": [11.4, 10.1], "t": 0.15, "ops": [["W4", 5.98, 6.68], ["DW2", 7.7, 9.3]]},
+   {"id": "IW-1", "a": [0.4, 6.9], "b": [4.83, 6.9], "t": 0.12, "ops": [["d", 1.6, 2.4]], "ext": 0.06},
+   {"id": "IW-2", "a": [3.49, 7.9], "b": [3.49, 10.5], "t": 0.12, "ext": 0.06},
+   {"id": "IW-3", "a": [3.49, 7.9], "b": [7.15, 7.9], "t": 0.12, "ops": [["d", 3.62, 4.32], ["d", 5.65, 6.35]], "ext": 0.06},
+   {"id": "IW-3b", "a": [7.15, 7.9], "b": [8.15, 7.9], "t": 0.12, "ext": 0.06},
+   {"id": "IW-4", "a": [4.83, 6.9], "b": [4.83, 7.9], "t": 0.12, "ops": [["d", 7.0, 7.8]], "ext": 0.06},
+   {"id": "IW-5", "a": [5.54, 7.9], "b": [5.54, 10.5], "t": 0.12, "ext": 0.06},
+   {"id": "IW-6", "a": [7.15, 7.9], "b": [7.15, 10.5], "t": 0.12, "ext": 0.06},
+   {"id": "IW-7", "a": [8.15, 6.9], "b": [8.15, 7.9], "t": 0.12, "ops": [["d", 7.0, 7.8]], "ext": 0.06},
+   {"id": "IW-8", "a": [8.15, 6.9], "b": [11.4, 6.9], "t": 0.12, "ext": 0.06},
+   {"id": "IW-9", "a": [5.96, 6.9], "b": [8.15, 6.9], "t": 0.12, "ops": [["d", 6.05, 6.85], ["d", 7.25, 8.05]], "ext": 0.06},
+   {"id": "IW-10", "a": [2.94, 5.32], "b": [2.94, 6.9], "t": 0.12, "ext": 0.06},
+   {"id": "IW-11", "a": [0.4, 5.32], "b": [4.2, 5.32], "t": 0.12, "ext": 0.06},
+   {"id": "IW-12", "a": [4.83, 5.4], "b": [4.83, 6.9], "t": 0.12, "ops": [["d", 5.5, 6.8]], "ext": 0.06},
+   {"id": "IW-13", "a": [5.96, 4.69], "b": [5.96, 6.9], "t": 0.12, "ext": 0.06},
+   {"id": "IW-14", "a": [7.15, 4.69], "b": [7.15, 6.9], "t": 0.12, "ext": 0.06},
+   {"id": "IW-15", "a": [5.96, 4.69], "b": [11.0, 4.69], "t": 0.12, "ext": 0.06},
+   {"id": "IW-16", "a": [0.4, 2.38], "b": [4.83, 2.38], "t": 0.12, "ext": 0.06},
+   {"id": "IW-17", "a": [4.83, 0.4], "b": [4.83, 2.38], "t": 0.12, "ops": [["d", 1.55, 2.3]], "ext": 0.06}
+ ],
+ "floors": {
+  "main": [0.4, 11.4, 0.4, 10.5],
+  "stone": [[3.49, 5.54, 7.9, 10.5], [5.54, 7.15, 7.9, 10.5]]
+ },
+ "rooms": [
+   {"name": "主臥房", "rects": [[0.4, 3.49, 6.9, 10.5], [3.49, 4.83, 6.9, 7.9]], "tagAt": [1.9, 7.5]},
+   {"name": "主臥衛浴", "rects": [[3.49, 5.54, 7.9, 10.5]], "tagAt": [4.45, 9.35]},
+   {"name": "公共衛浴", "rects": [[5.54, 7.15, 7.9, 10.5]], "tagAt": [6.35, 8.3]},
+   {"name": "書房兼客房", "rects": [[7.15, 11.4, 7.9, 10.5], [8.15, 11.4, 6.9, 7.9]], "tagAt": [9.6, 7.45]},
+   {"name": "走道", "rects": [[4.83, 5.96, 2.9, 6.9], [4.83, 8.15, 6.9, 7.9]], "tagAt": [5.4, 4.0]},
+   {"name": "更衣室", "rects": [[0.4, 2.94, 5.32, 6.9]], "tagAt": [1.7, 6.3]},
+   {"name": "練琴空間", "rects": [[2.94, 4.83, 5.32, 6.9]], "tagAt": [3.9, 6.45]},
+   {"name": "儲藏室", "rects": [[5.96, 7.15, 4.69, 6.9]], "tagAt": [6.55, 6.3]},
+   {"name": "女兒房", "rects": [[7.15, 11.4, 4.69, 6.9]], "tagAt": [8.6, 6.3]},
+   {"name": "餐廳", "rects": [[0.4, 4.83, 2.38, 5.32]], "tagAt": [2.6, 2.75]},
+   {"name": "廚房", "rects": [[0.4, 4.83, 0.4, 2.38]], "tagAt": [2.6, 1.6]},
+   {"name": "玄關", "rects": [[4.83, 6.46, 0.4, 2.9]], "tagAt": [5.6, 1.6]},
+   {"name": "客廳", "rects": [[6.46, 11.4, 0.4, 4.69]], "tagAt": [9.0, 3.3]},
+   {"name": "陽台", "rects": [[-0.725, 0.325, 6.95, 10.1]]},
+   {"name": "陽台", "rects": [[11.475, 12.525, 6.95, 10.1]]},
+   {"name": "工作陽台", "rects": [[-0.725, 0.325, 0.6, 4.75]]},
+   {"name": "陽台", "rects": [[11.475, 12.525, 0.6, 4.75]]}
+ ],
+ "furniture": [
+   {"type": "shoeCab", "rect": [6.46, 6.85, 0.77, 2.87], "face": "W", "label": "玄關到頂鞋櫃", "opt": {"h": 2.6}},
+   {"type": "rug", "rect": [7.55, 10.55, 1.45, 3.55], "face": "S"},
+   {"type": "tvWall", "rect": [6.85, 10.07, 4.22, 4.63], "face": "S", "label": "木格柵電視牆"},
+   {"type": "sofa", "rect": [7.99, 10.97, 0.71, 1.7], "face": "N", "label": "L型沙發", "opt": {"armL": false, "armR": true, "pillows": true}},
+   {"type": "sofa", "rect": [10.07, 10.97, 1.7, 2.85], "face": "W", "label": "L型沙發躺椅", "opt": {"armL": true, "armR": false}},
+   {"type": "sofa", "rect": [7.03, 7.83, 1.9, 2.75], "face": "E", "label": "單椅", "opt": {"pillows": false}},
+   {"type": "coffeeTable", "rect": [8.22, 9.65, 2.2, 2.85], "face": "S"},
+   {"type": "sideTable", "rect": [6.97, 7.69, 0.77, 1.31], "face": "S"},
+   {"type": "floorLamp", "rect": [10.85, 11.15, 0.6, 0.9], "face": "S"},
+   {"type": "plant", "rect": [10.85, 11.2, 3.9, 4.25], "face": "S", "opt": {"s": 1.4}},
+   {"type": "featureWall", "rect": [0.48, 4.2, 4.92, 5.26], "face": "S", "label": "暗紅主牆＋餐邊櫃"},
+   {"type": "table", "rect": [2.07, 2.92, 3.0, 4.8], "face": "S", "label": "六人餐桌"},
+   {"type": "chair", "rect": [1.55, 2.0, 3.125, 3.575], "face": "E"},
+   {"type": "chair", "rect": [2.99, 3.44, 3.125, 3.575], "face": "W"},
+   {"type": "chair", "rect": [1.55, 2.0, 3.675, 4.125], "face": "E"},
+   {"type": "chair", "rect": [2.99, 3.44, 3.675, 4.125], "face": "W"},
+   {"type": "chair", "rect": [1.55, 2.0, 4.225, 4.675], "face": "E"},
+   {"type": "chair", "rect": [2.99, 3.44, 4.225, 4.675], "face": "W"},
+   {"type": "pendant", "rect": [1.95, 3.05, 3.85, 3.95], "face": "E"},
+   {"type": "tallCab", "rect": [4.29, 4.83, 3.44, 4.57], "face": "W", "label": "電器高櫃", "opt": {"niche": true}},
+   {"type": "counter", "rect": [0.89, 3.5, 0.475, 1.075], "face": "N", "label": "一字型廚具", "opt": {"hobAt": 1.37, "sinkAt": 2.86}},
+   {"type": "fridge", "rect": [3.52, 4.11, 0.475, 1.15], "face": "N"},
+   {"type": "upperCab", "rect": [1.85, 3.5, 0.475, 0.825], "face": "N", "label": "吊櫃"},
+   {"type": "hood", "rect": [0.95, 1.79, 0.475, 0.975], "face": "N"},
+   {"type": "washer", "rect": [-0.32, 0.18, 2.61, 3.21], "face": "E"},
+   {"type": "heater", "rect": [-0.66, -0.24, 0.89, 1.31], "face": "E"},
+   {"type": "rug", "rect": [1.25, 3.0, 7.95, 10.25], "face": "S"},
+   {"type": "bed", "rect": [1.55, 3.4, 8.37, 9.86], "face": "W", "label": "雙人床"},
+   {"type": "nightstand", "rect": [3.0, 3.4, 9.9, 10.3], "face": "W"},
+   {"type": "nightstand", "rect": [3.0, 3.4, 7.95, 8.33], "face": "W"},
+   {"type": "sofa", "rect": [0.6, 1.4, 7.05, 7.85], "face": "E", "label": "單椅"},
+   {"type": "plant", "rect": [0.55, 0.85, 9.95, 10.3], "face": "S"},
+   {"type": "wardrobe", "rect": [0.54, 2.92, 5.4, 5.97], "face": "N", "label": "更衣室衣櫃", "opt": {"h": 2.4}},
+   {"type": "vanityDesk", "rect": [0.48, 0.93, 6.05, 6.75], "face": "E"},
+   {"type": "piano", "rect": [3.16, 4.59, 5.46, 6.0], "face": "N", "label": "直立鋼琴"},
+   {"type": "pianoBench", "rect": [3.6, 4.2, 6.05, 6.4], "face": "N"},
+   {"type": "rack", "rect": [6.02, 7.09, 4.75, 5.3], "face": "N"},
+   {"type": "rack", "rect": [6.02, 6.45, 5.4, 6.8], "face": "E"},
+   {"type": "bed", "rect": [9.59, 10.49, 4.75, 6.77], "face": "S", "label": "單人床", "opt": {"single": true}},
+   {"type": "wardrobe", "rect": [7.21, 8.05, 4.75, 5.35], "face": "N"},
+   {"type": "desk", "rect": [8.1, 9.54, 4.75, 5.35], "face": "N", "opt": {"lamp": true}},
+   {"type": "officeChair", "rect": [8.55, 9.05, 5.4, 5.95], "face": "S"},
+   {"type": "wardrobe", "rect": [8.35, 9.5, 6.2, 6.84], "face": "S"},
+   {"type": "wallBed", "rect": [7.21, 7.66, 8.7, 10.3], "face": "E", "label": "掀床櫃", "opt": {"h": 2.2}},
+   {"type": "shelf", "rect": [7.21, 7.57, 7.96, 8.7], "face": "E", "label": "書牆", "opt": {"h": 2.2}},
+   {"type": "shelf", "rect": [9.0, 10.2, 10.07, 10.42], "face": "S", "opt": {"h": 0.9, "mat": "wood"}},
+   {"type": "desk", "rect": [9.35, 10.1, 8.7, 10.0], "face": "E", "opt": {"lamp": true}},
+   {"type": "officeChair", "rect": [10.15, 10.65, 9.1, 9.6], "face": "W"},
+   {"type": "sofa", "rect": [10.25, 11.2, 7.07, 7.96], "face": "W", "label": "單椅"},
+   {"type": "toilet", "rect": [3.7, 4.1, 9.6, 10.3], "face": "S"},
+   {"type": "shower", "rect": [4.3, 5.45, 8.95, 9.7], "face": "S", "opt": {"side": true}},
+   {"type": "tub", "rect": [4.35, 5.48, 7.97, 8.7], "face": "N"},
+   {"type": "vanity", "rect": [3.55, 4.05, 8.8, 9.4], "face": "E"},
+   {"type": "shower", "rect": [5.62, 7.07, 9.62, 10.42], "face": "S"},
+   {"type": "toilet", "rect": [6.38, 7.09, 8.85, 9.3], "face": "W"},
+   {"type": "vanity", "rect": [6.55, 7.09, 8.0, 8.6], "face": "W"},
+   {"type": "plant", "rect": [-0.55, -0.15, 9.5, 9.9], "face": "S"},
+   {"type": "plant", "rect": [11.9, 12.3, 9.5, 9.9], "face": "S", "opt": {"s": 1.2}},
+   {"type": "plant", "rect": [11.9, 12.3, 1.0, 1.4], "face": "S", "opt": {"s": 1.2}}
+ ],
+ "storage": [
+   {"name": "鞋櫃", "at": [6.66, 1.82]},
+   {"name": "電視櫃", "at": [8.46, 4.42]},
+   {"name": "餐邊櫃", "at": [2.34, 5.09]},
+   {"name": "廚櫃", "at": [2.5, 0.78]},
+   {"name": "更衣室", "at": [1.73, 5.68]},
+   {"name": "衣櫃", "at": [8.4, 5.0]},
+   {"name": "書牆", "at": [7.43, 9.1]},
+   {"name": "鏡櫃", "at": [3.8, 9.1]},
+   {"name": "儲藏室", "at": [6.55, 5.8]}
+ ],
+ "cameras": [
+   {
+    "id": "01_玄關",
+    "room": "玄關",
+    "eye": [5.75, 0.75],
+    "look": [5.6, 4.5],
+    "fov": 62,
+    "desc": "Entrance foyer seen from the front door: on the right a full-height floor-to-ceiling light-oak shoe cabinet with flat handleless doors, a floating gap at the bottom and an open niche with warm LED strip; corridor ahead leading into the home, glimpse of the living room."
+   },
+   {
+    "id": "02_客廳",
+    "room": "客廳",
+    "eye": [10.55, 4.15],
+    "look": [7.0, 1.0],
+    "fov": 66,
+    "desc": "Living room: light grey fabric L-shaped sofa with cushions and a black and a white throw pillow, a light grey armchair, light oak coffee table with black metal frame, round side table with a ceramic table lamp, light grey rug; on the far wall a TV wall with vertical light-oak slats, black TV, white floating media cabinet; tall light-oak shoe cabinet partition; sliding glass doors to the balcony."
+   },
+   {
+    "id": "03_餐廳",
+    "room": "餐廳",
+    "eye": [4.45, 2.7],
+    "look": [1.0, 5.0],
+    "fov": 66,
+    "desc": "Dining room: deep burgundy dark-red feature wall with a matching dark-red low sideboard with oak top and a floating oak shelf with ceramics; light oak 6-seat dining table with black legs and six light oak chairs with light grey seat pads; black linear pendant light above the table glowing warm; black-framed window on the left wall."
+   },
+   {
+    "id": "04_廚房",
+    "room": "廚房",
+    "eye": [4.4, 2.15],
+    "look": [0.9, 0.8],
+    "fov": 70,
+    "desc": "Kitchen: straight-line white flat-panel base cabinets with light grey quartz countertop, black glass two-burner induction hob, stainless steel sink with black faucet, white upper cabinets with warm under-cabinet lighting, stainless steel range hood, stainless steel refrigerator in the foreground, glass door to the service balcony."
+   },
+   {
+    "id": "05_主臥房",
+    "room": "主臥房",
+    "eye": [0.75, 7.15],
+    "look": [3.3, 9.4],
+    "fov": 70,
+    "desc": "Master bedroom: double bed with grey upholstered headboard, crisp white bedding, grey throw at the foot, black accent pillow; light oak nightstands with ceramic lamps glowing warm; black-framed window; light grey rug; potted plant; doorway to the hall."
+   },
+   {
+    "id": "06_主臥衛浴",
+    "room": "主臥衛浴",
+    "eye": [3.95, 8.1],
+    "look": [4.7, 10.3],
+    "fov": 75,
+    "desc": "Master bathroom: light grey stone tile floor, warm white walls with light grey stone accents; floating light-oak vanity with white vessel basin, black faucet and backlit mirror; white toilet; frameless glass shower enclosure with black rain shower head; built-in white bathtub."
+   },
+   {
+    "id": "07_公共衛浴",
+    "room": "公共衛浴",
+    "eye": [6.0, 8.05],
+    "look": [6.4, 10.3],
+    "fov": 75,
+    "desc": "Guest bathroom, close-up view exactly as the screenshot: frameless glass shower screen with black rain shower head in the center-left, white toilet at lower right, small window inside the shower area at top as shown, light grey stone tile floor, warm white walls. IMPORTANT: this is a very small enclosed room; match the screenshot pixel layout exactly: the same walls fill the same parts of the frame, do NOT invent any extra window, doorway, corridor or opening that is not in the screenshot, do NOT widen the room or pull the camera back."
+   },
+   {
+    "id": "08_書房兼客房",
+    "room": "書房兼客房",
+    "eye": [10.95, 8.3],
+    "look": [7.4, 9.4],
+    "fov": 68,
+    "desc": "Study / guest room: on the left a full-height light-oak wall-bed (Murphy bed) cabinet with white front panel, closed; white bookshelf full of books; light oak desk with black legs, black monitor, desk lamp, black office chair; light grey armchair; black-framed window with dusk view."
+   },
+   {
+    "id": "09_女兒房",
+    "room": "女兒房",
+    "eye": [7.75, 6.1],
+    "look": [10.8, 5.4],
+    "fov": 76,
+    "desc": "Daughter's bedroom: tall white wardrobe in the foreground with black handles, single bed with white bedding and light grey cushion, light oak desk with black legs, PC monitor, desk lamp and black office chair, small black-framed window."
+   },
+   {
+    "id": "10_練琴空間",
+    "room": "練琴空間",
+    "eye": [3.15, 6.78],
+    "look": [4.4, 5.6],
+    "fov": 72,
+    "desc": "Small piano room seen from inside its corner: black glossy upright piano with black bench against the wall exactly where shown, warm white walls with subtle fabric acoustic panels, light oak floor, the wide open sliding-door opening on the side wall exactly as in the screenshot, warm wall light. Keep the exact framing and the same sizes; do not shrink the piano, do not invent any window or corridor that is not in the screenshot."
+   },
+   {
+    "id": "11_更衣室",
+    "room": "更衣室",
+    "eye": [2.1, 6.75],
+    "look": [1.0, 5.4],
+    "fov": 75,
+    "desc": "Walk-in closet: full-height white wardrobe with flat doors and black vertical handles, light oak vanity table with mirror and round upholstered stool, warm lighting."
+   },
+   {
+    "id": "12_儲藏室",
+    "room": "儲藏室",
+    "eye": [6.45, 7.65],
+    "look": [6.55, 4.9],
+    "fov": 60,
+    "desc": "View from the hall through an open doorway into a small storage room: black metal shelving racks with light oak shelves holding neat white and light grey storage boxes along the walls, light oak floor, simple ceiling light. Keep the exact framing: walls, door frame and objects occupy the same parts of the image as in the screenshot; do not invent any window, doorway or opening that is not visible in the screenshot."
+   }
+ ],
+ "deck": {
+  "title": "C-201 住宅室內設計提案",
+  "concept": "溫木・藏・共鳴",
+  "subtitle": "現代簡約．暖木調",
+  "conceptText": "淺橡木與暖白為底，收納藏進牆面，讓琴聲書香自在流動",
+  "conceptNotes": "溫木：淺橡木與暖白營造溫潤底色。藏：收納整合進牆面與櫃體。共鳴：練琴、閱讀與家人生活在空間中交流。",
+  "coverImage": "02_客廳",
+  "conceptImage": "05_主臥房",
+  "needs": [
+    {"icon": "LuSquare", "text": "簡約風"},
+    {"icon": "LuPackage", "text": "多一點收納"},
+    {"icon": "LuTrees", "text": "溫暖木質感"}
+  ],
+  "needsCaption": "三房兩衛＋練琴空間，共 10 項空間需求",
+  "needsNotes": "業主三個關鍵字：簡約、收納、木質感。空間需求共 10 項：玄關、客廳、餐廳、廚房、衛浴（公共與主臥）、主臥房、女兒房、書房兼客房、練琴空間、儲藏室。",
+  "styleTitle": "風格定位：現代簡約暖木調",
+  "ratio": [["暖白", 60, "accent4"], ["淺橡木", 30, "accent1"], ["暗紅", 7, "accent3"], ["霧灰＋黃銅", 3, "dk2"]],
+  "moods": [["03_餐廳", "暗紅主牆"], ["02_客廳", "木格柵電視牆"], ["08_書房兼客房", "橡木掀床櫃"]],
+  "styleCaption": "暖白打底、淺橡木營造溫度、暗紅集中點綴",
+  "planCaption": "公私分區，動線集中於中央走道",
+  "planNotes": "北側為主臥、衛浴與書房，中段為更衣、練琴、儲藏與女兒房，南側為餐廚、玄關與客廳。",
+  "storageHeadline": "櫃體做到頂，生活雜物藏得住",
+  "storageCaption": "全室 9 處收納，回應「多一點收納」",
+  "birdseyeCaption": "整層去天花板鳥瞰，一眼看懂空間關係與尺度",
+  "perspectivePages": [
+    {
+     "title": "空間透視（一）公共區",
+     "layout": "grid",
+     "images": ["01_玄關", "02_客廳", "03_餐廳", "04_廚房"],
+     "caption": "到頂鞋櫃、木格柵電視牆，暗紅主牆聚焦餐廳",
+     "notes": "公共區：玄關到頂鞋櫃兼作客廳屏風；客廳以橡木格柵電視牆整合影音；餐廳以暗紅主牆為端景；廚房一字型配置連接工作陽台。"
+    },
+    {
+     "title": "空間透視（二）主臥區",
+     "layout": "bigLeft",
+     "images": ["05_主臥房", "06_主臥衛浴", "11_更衣室", "07_公共衛浴"],
+     "caption": "木質床頭配暖光，衛浴乾濕分離、懸空浴櫃",
+     "notes": "主臥區：床頭木質背板搭配間接光；獨立更衣室整排到頂衣櫃；主臥衛浴淋浴加浴缸，公共衛浴三件式淋浴，皆乾濕分離。"
+    },
+    {
+     "title": "空間透視（三）機能區",
+     "layout": "bigRight",
+     "images": ["08_書房兼客房", "09_女兒房", "10_練琴空間", "12_儲藏室"],
+     "caption": "書房掀床一房兩用，練琴拉門開合可共享",
+     "notes": "機能區：書房整面書牆結合掀床；女兒房一體式木作書桌與衣櫃；練琴空間拉門開合可與走道共享；中央儲藏室集中收納大型物品。"
+    }
+  ],
+  "materials": [
+    ["淺橡木地板", "全室地坪", "accent6"],
+    ["暖白乳膠漆", "牆面、天花", "accent4"],
+    ["橡木貼皮板", "櫃體、床頭、書牆", "accent1"],
+    ["石英石", "廚房、浴櫃檯面", "accent5"],
+    ["暗紅塗料／吸音材", "餐廳主牆、練琴空間", "accent3"]
+  ],
+  "materialsCaption": "淺橡木與暖白為主角，暗紅只做重點點綴",
+  "materialsNotes": "五種主要材料：淺橡木超耐磨木地板、暖白低 VOC 乳膠漆、橡木實木貼皮板、石英石檯面、暗紅礦物塗料與布面吸音板（參考色 #7A2E2E）。",
+  "closingImage": "03_餐廳",
+  "closing": "收得住生活，留得住溫度的家",
+  "steps": ["確認平面", "施工圖", "報價", "施工"]
+ }
+}
