@@ -1,6 +1,9 @@
 """以 Blender Cycles 從場景 JSON 建立照片級室內渲染（真實光影、PBR 材質、Poly Haven 家具）。
 用法：python photoreal_render.py scene.json 素材目錄 輸出目錄 --case 家具配置.py
       [--only 客廳,餐廳] [--res 1920x1080] [--samples 96] [--exposure 1.2]
+      [--walk 路徑.json]  改為輸出第一人稱漫遊動畫影格（輸出目錄/frames/0001.png…），可中斷後續跑
+路徑 JSON：{"fps":12,"lens":18,"keys":[{"t":秒,"eye":[x,y,z],"look":[x,y,z]},…]}，公尺；
+相同位置連續兩鍵即停留。位置與視線以三次 Hermite 平滑插值，視線保持水平（兩點透視）。
 素材目錄由 polyhaven_get.py 下載（tex/、models/、hdri/）。家具配置檔逐案撰寫，需定義：
   X(px), Y(py)    平面圖像素 → 公尺
   SKIP            場景 JSON 中要以真實家具取代、不直接建模的「家具設備」名稱關鍵字
@@ -17,7 +20,7 @@ def opt(k, d=None):
     if k in argv:
         i = argv.index(k); v = argv[i + 1]; del argv[i:i + 2]; return v
     return d
-CASE = opt('--case'); ONLY = opt('--only'); RES = opt('--res', '1920x1080'); SAMPLES = int(opt('--samples', '256'))
+CASE = opt('--case'); WALK = opt('--walk'); STEP = int(opt('--step', '1')); ONLY = opt('--only'); RES = opt('--res', '1920x1080'); SAMPLES = int(opt('--samples', '256'))
 SCENE, PH, OUT = argv[:3]
 spec = json.load(open(SCENE, encoding='utf-8'))
 os.makedirs(OUT, exist_ok=True)
@@ -218,11 +221,14 @@ def asset(name, x, y, z=0.0, rot=0.0, scale=1.0, fit=None):
     return root
 
 # 浴室牆面磁磚（貼於室內側）
-def tile_room(px0, py0, px1, py1, h=2.4):
+def tile_room(px0, py0, px1, py1, h=2.4, sides='nsew'):
+    """浴室壁磚（貼室內側）；sides 只列沒有門的牆：n 北、s 南、e 東、w 西。"""
     t = 0.008
     x0, x1, y0, y1 = X(px0), X(px1), Y(py1), Y(py0)
-    boxm('壁磚', x0, y0, x0 + t, y1, 0, h, 'tile'); boxm('壁磚', x1 - t, y0, x1, y1, 0, h, 'tile')
-    boxm('壁磚', x0, y1 - t, x1, y1, 0, h, 'tile'); boxm('壁磚', x0, y0, x1, y0 + t, 0, h, 'tile')
+    if 'w' in sides: boxm('壁磚', x0, y0, x0 + t, y1, 0, h, 'tile')
+    if 'e' in sides: boxm('壁磚', x1 - t, y0, x1, y1, 0, h, 'tile')
+    if 'n' in sides: boxm('壁磚', x0, y1 - t, x1, y1, 0, h, 'tile')
+    if 's' in sides: boxm('壁磚', x0, y0, x1, y0 + t, 0, h, 'tile')
 def spot(x, y, energy=60, size=0.05, angle=50, temp=(1.0, 0.82, 0.62), z=H - 0.02):
     L = bpy.data.lights.new('嵌燈', 'SPOT'); L.energy = energy; L.color = temp
     L.spot_size = math.radians(angle); L.spot_blend = 0.5; L.shadow_soft_size = size
@@ -313,6 +319,42 @@ sc.render.threads_mode = 'AUTO'
 cam = bpy.data.objects.new('相機', bpy.data.cameras.new('相機')); col.objects.link(cam); sc.camera = cam
 cam.data.sensor_width = 36; cam.data.clip_start = 0.05
 small = SMALL_ROOMS
+def walk_frames(path):
+    w = json.load(open(path, encoding='utf-8')); fps = w.get('fps', 12); K = w['keys']
+    T = [k['t'] for k in K]
+    def herm(key, t):
+        P = [Vector(k[key]) for k in K]
+        i = max(0, min(len(K) - 2, next((j for j in range(len(K) - 1) if T[j] <= t <= T[j + 1]), len(K) - 2)))
+        def tan(j):
+            if j == 0 or j == len(K) - 1 or P[j - 1] == P[j] or P[j + 1] == P[j]: return Vector((0, 0, 0))
+            return (P[j + 1] - P[j - 1]) / (T[j + 1] - T[j - 1])
+        h = T[i + 1] - T[i]; u = (t - T[i]) / h
+        h00, h10, h01, h11 = 2*u**3 - 3*u**2 + 1, u**3 - 2*u**2 + u, -2*u**3 + 3*u**2, u**3 - u**2
+        return h00 * P[i] + h10 * h * tan(i) + h01 * P[i + 1] + h11 * h * tan(i + 1)
+    n = int(T[-1] * fps) + 1; out = []; yaw0 = None
+    for f in range(n):
+        t = f / fps; e = herm('eye', t); l = herm('look', t); d = l - e
+        yaw = math.atan2(d.y, d.x)
+        if yaw0 is not None:
+            while yaw - yaw0 > math.pi: yaw -= 2 * math.pi
+            while yaw - yaw0 < -math.pi: yaw += 2 * math.pi
+        yaw0 = yaw; out.append((e, yaw))
+    return out, fps, w.get('lens', 18)
+
+if WALK:
+    frames, fps, lens = walk_frames(WALK)
+    cam.data.lens = lens
+    sc.render.fps = fps; sc.frame_start = 1; sc.frame_end = len(frames)
+    for f, (e, yaw) in enumerate(frames, 1):
+        cam.location = e; cam.rotation_euler = (math.radians(90), 0, yaw - math.pi / 2)
+        cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
+    sc.frame_step = STEP
+    sc.render.use_persistent_data = True; sc.render.use_overwrite = False; sc.render.use_placeholder = True
+    sc.render.filepath = os.path.join(OUT, 'frames', '####')
+    print('WALK frames', len(frames), 'fps', fps, flush=True)
+    bpy.ops.render.render(animation=True)
+    sys.exit(0)
+
 for i, v in enumerate(spec['views']):
     if ONLY and v['n'] not in ONLY.split(','): continue
     eye, tgt = Vector(v['eye']), Vector(v['target'])
