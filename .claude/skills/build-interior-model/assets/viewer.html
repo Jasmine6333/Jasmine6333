@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__TITLE__｜互動鳥瞰</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eeede7;color:#293d36;font:15px/1.5 system-ui,"Microsoft JhengHei",sans-serif}main{display:grid;grid-template-columns:290px 1fr;height:100dvh}aside{background:#fffef9;border-right:1px solid #d1d6c9;padding:28px 22px;overflow:auto}h1{font-size:24px;margin:0}h2{font-size:15px;margin:18px 0 10px}p{color:#59675e;font-size:13px}header,section{padding-bottom:16px;border-bottom:1px solid #dadfd4}.views{display:flex;gap:5px;flex-wrap:wrap}button{font:inherit;font-size:13px;cursor:pointer;border:1px solid #b6c6b9;border-radius:6px;padding:7px;background:white;color:inherit}button[aria-pressed=true]{background:#305b48;color:white}label{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer}input{width:17px;height:17px;accent-color:#305b48}details{margin-top:14px}summary{cursor:pointer;font-weight:650}table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}td,th{padding:5px 2px;text-align:left;border-bottom:1px solid #dfe3d9}#stage{position:relative;min-height:0;min-width:0;overflow:hidden}canvas{display:block;touch-action:none}#tags{position:absolute;inset:0;pointer-events:none}.tag{position:absolute;font-size:12px;white-space:nowrap;background:#fffffff0;padding:2px 6px;border:1px solid #acb6a6;border-radius:4px;transform:translate(-50%,-50%)}#status{position:absolute;top:45%;left:10%;right:10%;text-align:center;background:white;padding:12px;border-radius:8px}#status:empty{display:none}@media(max-width:720px){main{grid-template-columns:1fr;grid-template-rows:minmax(230px,58dvh) 1fr}#stage{grid-row:1}aside{padding:12px 16px;border-top:1px solid #ccd5cb}header{display:flex;align-items:center;justify-content:space-between;gap:8px}header p{margin:0}h1{font-size:20px}.opts{display:grid;grid-template-columns:1fr 1fr}}
+</style>
+<main><aside><header><h1>__TITLE__</h1><p>__STYLE__</p></header><section><h2>視角</h2><div class="views"><button id="topView">俯視</button><button id="persp">透視</button><button id="reset">重設視角</button></div></section><section><h2>人視角（視高 1.6 公尺）</h2><div class="views" id="eyes"></div><p>進入後拖曳可原地環顧；按「透視」或「重設視角」回到鳥瞰。</p><button id="shot">下載目前畫面 PNG</button></section><section><h2>展示設定</h2><div class="opts"><label><input id="cut" type="checkbox" checked>牆體剖切 1.2 公尺</label><label><input id="furn" type="checkbox" checked>顯示家具</label><label><input id="names" type="checkbox">顯示空間名稱</label><label><input id="spin" type="checkbox">自動旋轉</label></div></section><details><summary>平面座標表</summary><p>以圖面左上角為原點，X 向右、Z 向下，單位為公尺。__NOTE__</p><table><thead><tr><th>空間</th><th>X 範圍</th><th>Z 範圍</th></tr></thead><tbody id="rows"></tbody></table></details><p>滑鼠拖曳旋轉、滾輪縮放、右鍵拖曳平移。觸控可單指旋轉、雙指縮放或平移。</p></aside><div id="stage"><div id="tags"></div><div id="status" role="status">正在載入三維模型…</div></div></main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script type="module">
+const el=id=>document.getElementById(id);
+try{
+const T=await import('three');
+const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+const stage=el('stage'), scene=new T.Scene(), renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+scene.background=new T.Color(0xeeede7);stage.prepend(renderer.domElement);
+const objects=__OBJECTS__;
+
+const furniture=new T.Group(), upper=new T.Group(); scene.add(furniture,upper);
+const palette=new Map();
+for(const obj of objects){
+ const pos=[];
+ for(const face of obj.f)for(let k=1;k<face.length-1;k++)for(const j of [face[0],face[k],face[k+1]]){const [x,y,z]=obj.v[j];pos.push(x,z,-y)}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
+ const opacity=obj.opacity??1,key=obj.c+'|'+opacity;if(!palette.has(key)){const clear=opacity<1;palette.set(key,new T.MeshStandardMaterial({color:'#'+obj.c,roughness:.78,transparent:clear,opacity,depthWrite:!clear}))}
+ const m=new T.Mesh(geo,palette.get(key));m.name=obj.n;m.castShadow=!m.material.transparent;m.receiveShadow=true;
+ (obj.l==='牆體上段'?upper:obj.l==='家具設備'?furniture:scene).add(m)
+}
+function buildWalls(){upper.visible=!el('cut').checked||eyeMode}let eyeMode=false;buildWalls();
+const rooms=__ROOMS__;
+const tags=[];
+for(const [name,x,z,X,Z] of rooms){const row=el('rows').insertRow();for(const val of [name,x.toFixed(2)+'～'+X.toFixed(2),z.toFixed(2)+'～'+Z.toFixed(2)])row.insertCell().textContent=val;
+const tag=document.createElement('span');tag.className='tag';tag.textContent=name;el('tags').append(tag);tags.push([tag,new T.Vector3((x+X)/2,1.25,(z+Z)/2)])}
+const bounds=new T.Box3().setFromObject(scene),extent=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()),radius=extent.length()/2;scene.add(new T.HemisphereLight(0xfff8e9,0xc3c7bc,2.05));const sun=new T.DirectionalLight(0xfff3d9,2.35);sun.position.copy(center).add(new T.Vector3(-radius,2*radius,radius));sun.target.position.copy(center);scene.add(sun,sun.target);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,far:radius*6});sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.025;
+const perspective=new T.PerspectiveCamera(39,1,.03,Math.max(180,radius*16)),ortho=new T.OrthographicCamera(-10,10,10,-10,.03,Math.max(180,radius*16));
+let camera,controls,aspect=1;
+function resize(w=stage.clientWidth,h=stage.clientHeight,css=true){aspect=w/h;renderer.setSize(w,h,css);perspective.aspect=aspect;perspective.updateProjectionMatrix();const span=1.12*radius*Math.max(1,1/aspect);Object.assign(ortho,{left:-span*aspect,right:span*aspect,top:span,bottom:-span});ortho.updateProjectionMatrix()}
+function view(top){eyeMode=false;buildWalls();setEye(-1);perspective.fov=39;controls?.dispose();camera=top?ortho:perspective;camera.zoom=1;camera.up.set(0,1,0);const dist=3.35*radius*Math.max(1,1/aspect);camera.position.copy(center).add(top?new T.Vector3(0,radius*3,.0001):new T.Vector3(.35,.98,1).normalize().multiplyScalar(dist));camera.updateProjectionMatrix();controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(center);controls.minDistance=3;controls.maxDistance=radius*10;controls.minZoom=.35;controls.maxZoom=8;controls.maxPolarAngle=Math.PI*.48;controls.enableDamping=true;controls.autoRotateSpeed=.65;controls.update();el('spin').checked=false;el('topView').setAttribute('aria-pressed',String(top));el('persp').setAttribute('aria-pressed',String(!top))}
+const views=__VIEWS__;
+function setEye(i){for(const [k,b] of [...el('eyes').children].entries())b.setAttribute('aria-pressed',String(k===i))}
+function eye(i){const v=views[i];controls?.dispose();eyeMode=true;buildWalls();camera=perspective;camera.fov=62;camera.zoom=1;camera.up.set(0,1,0);
+ const p=new T.Vector3(v.eye[0],v.eye[2],-v.eye[1]),t=new T.Vector3(v.target[0],v.target[2],-v.target[1]);camera.position.copy(p);camera.lookAt(t);camera.updateProjectionMatrix();
+ controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(p).add(t.sub(p).normalize().multiplyScalar(.01));controls.enableZoom=false;controls.enablePan=false;controls.rotateSpeed=-.35;controls.minPolarAngle=.2;controls.maxPolarAngle=Math.PI-.2;controls.enableDamping=true;controls.update();
+ el('spin').checked=false;el('names').checked=false;el('topView').setAttribute('aria-pressed','false');el('persp').setAttribute('aria-pressed','false');setEye(i)}
+views.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v.n;b.onclick=()=>eye(i);el('eyes').append(b)});
+function capture(w=1920,h=1080){const ratio=renderer.getPixelRatio();renderer.setPixelRatio(1);resize(w,h,false);controls.update();
+ renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/png');renderer.setPixelRatio(ratio);resize();return url}
+el('shot').onclick=()=>{const a=document.createElement('a');a.href=capture();a.download=document.title.split('｜')[0]+'_'+([...el('eyes').children].find(b=>b.getAttribute('aria-pressed')==='true')?.textContent||'鳥瞰')+'.png';a.click()};
+window.roomViews={names:views.map(v=>v.n),show:eye,capture,ready:true};
+resize();view(false);new ResizeObserver(()=>resize()).observe(stage);
+el('reset').onclick=el('persp').onclick=()=>view(false);el('topView').onclick=()=>view(true);el('cut').onchange=buildWalls;el('furn').onchange=()=>furniture.visible=el('furn').checked;
+el('spin').onchange=()=>{if(el('spin').checked&&camera===ortho){view(false);el('spin').checked=true}controls.autoRotate=el('spin').checked};
+const proj=new T.Vector3();el('status').textContent='';
+function draw(){requestAnimationFrame(draw);controls.update();const show=el('names').checked;el('tags').hidden=!show;if(show)for(const [tag,v] of tags){proj.copy(v).project(camera);tag.hidden=Math.abs(proj.z)>1;tag.style.left=((proj.x+1)*50)+'%';tag.style.top=((1-proj.y)*50)+'%'}renderer.render(scene,camera)}draw();
+}catch(err){console.error(err);el('status').textContent='模型未能載入。請確認網路可連線至 cdn.jsdelivr.net，並使用支援三維圖形加速的瀏覽器重新開啟。'}
+</script></html>
